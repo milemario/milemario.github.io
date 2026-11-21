@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt Practice · AI and Cybersecurity</title>
+  <style>
+    :root { color-scheme: dark; font: 100%/1.55 Inter, system-ui, sans-serif; color: #f5f8fa; background: #071b2d; }
+    * { box-sizing: border-box; }
+    body { max-width: 52rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+    a { color: #85e0dc; }
+    h1 { margin: 2rem 0 .5rem; font-size: clamp(2.25rem, 7vw, 3.7rem); line-height: 1.05; letter-spacing: -.04em; }
+    .instructions { max-width: 65ch; color: #c3d3df; margin: .8rem 0 1.8rem; }
+    label { display: block; font-weight: 700; margin-bottom: .35rem; }
+    select, button { font: inherit; min-height: 2.75rem; border-radius: .55rem; }
+    select { width: 100%; color: inherit; background: #102f48; border: 1px solid #638493; padding: .55rem; }
+    h2 { margin: 1.6rem 0 .7rem; font-size: 1.25rem; }
+    details { border: 1px solid #395568; border-radius: .8rem; background: #102c42; margin-bottom: .65rem; }
+    summary { cursor: pointer; padding: .85rem 1rem; }
+    summary strong { color: #85e0dc; margin-inline: .3rem .6rem; }
+    details[open] summary { border-bottom: 1px solid #395568; }
+    .body { padding: 1rem; }
+    .prompt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1rem; }
+    button { border: 0; background: #85e0dc; color: #092537; font-weight: 700; cursor: pointer; padding: .4rem 1rem; }
+    button:hover { background: #acf1ec; }
+    :focus-visible { outline: 3px solid #f0c677; outline-offset: 3px; }
+    [role=status] { color: #c3d3df; font-size: .9rem; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <nav><a href="/#ai-and-cybersecurity">← AI and Cybersecurity</a></nav>
+  <main>
+    <h1>Prompt Practice</h1>
+    <p class="instructions">Choose a fictional incident. Copy each level into a fresh chat with the same chatbot. Compare its first recommendation each time. Which new detail changed its advice?</p>
+    <div id="picker" hidden>
+      <label for="scenario">Scenario</label>
+      <select id="scenario">
+        <option value="case-1">Outlook access</option>
+        <option value="case-2">Supplier bank details</option>
+        <option value="case-3">Unexpected MFA requests</option>
+        <option value="case-4">Confidential spreadsheet</option>
+      </select>
+    </div>
+    <section id="case-1" aria-labelledby="title-1">
+      <h2 id="title-1">Outlook access</h2>
+      <details open>
+        <summary><strong>Level 1</strong> Initial report</summary>
+        <div class="body">
+          <p class="prompt">We can’t access Outlook. What should we check first?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 1 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 2</strong> What the user saw</summary>
+        <div class="body">
+          <p class="prompt">We can’t access Outlook. The desktop app says “Disconnected.” When we try Outlook in a browser, we get “This site can’t be reached” and ERR_CONNECTION_TIMED_OUT. What should we check first?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 2 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 3</strong> Context and checks</summary>
+        <div class="body">
+          <p class="prompt">Since 09:10, six people in our Budapest office can’t access Outlook. The desktop app says “Disconnected,” and Outlook on the web gives us ERR_CONNECTION_TIMED_OUT. Teams messages, SharePoint, and other websites work. We restarted a PC and the office router. Neither helped. On the same laptop, Outlook loaded immediately when we switched from office Wi-Fi to a phone hotspot. What should we check first, and why?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 3 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 4</strong> Detailed evidence</summary>
+        <div class="body">
+          <p class="prompt">Since 09:10, six Budapest office users have been unable to access Outlook. The desktop app says “Disconnected,” and the browser reports ERR_CONNECTION_TIMED_OUT. Teams, SharePoint, and general internet access work. Restarting a PC and the office router made no difference. The same laptop opens the same mailbox over a phone hotspot.
+
+We captured one failed browser attempt on the office firewall’s internal interface. The destination IP has been anonymized. All times are local.
+
+09:18:02  DNS reply  outlook.office.com → 203.0.113.25
+09:18:03  10.20.4.18:51432 → 203.0.113.25:443  TCP SYN
+09:18:04  10.20.4.18:51432 → 203.0.113.25:443  TCP SYN retransmission
+09:18:06  10.20.4.18:51432 → 203.0.113.25:443  TCP SYN retransmission
+
+We also exported two firewall records:
+
+09:07:41  CONFIG  outbound policy revision 184 activated
+09:18:03  DENY    src=10.20.4.18 dst=203.0.113.25 dst_port=443 rule=default-deny
+
+What is the strongest explanation for this failed connection? Which records support it, and what should the network team inspect in revision 184 before changing anything? Also check whether Microsoft reports an ongoing Exchange Online issue that matches these symptoms. Cite the source and time checked if you have live access. If tenant-specific information is needed, tell us exactly where our administrator should look.</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 4 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section id="case-2" aria-labelledby="title-2">
+      <h2 id="title-2">Supplier bank details</h2>
+      <details open>
+        <summary><strong>Level 1</strong> Initial report</summary>
+        <div class="body">
+          <p class="prompt">A supplier emailed us new bank details. Should we update them?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 1 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 2</strong> What the user saw</summary>
+        <div class="body">
+          <p class="prompt">A supplier emailed us: “Please use our new bank account for invoice 1048. Payment is due today. Reply here once the change is complete.” Should accounts payable update the details?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 2 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 3</strong> Context and checks</summary>
+        <div class="body">
+          <p class="prompt">Accounts payable received new bank details in an existing email conversation with a regular supplier. The invoice number, amount, and delivery date are correct. The sender says payment is due today and asks us to confirm by replying to the email. Our usual contact has never requested a bank change before. No one has changed the supplier record or released payment. What should we do first?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 3 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 4</strong> Detailed evidence</summary>
+        <div class="body">
+          <p class="prompt">Accounts payable received a bank-change request for invoice 1048 in a genuine supplier email thread. The invoice amount and delivery date match our purchase order. Payment is due today. We have taken no action.
+
+Supplier address on file:   billing@northbridge.example
+From:                       billing@northbridge.example
+Reply-To:                   billing@northbridge.example
+Receiving gateway results:  SPF=pass, DKIM=pass, DMARC=pass
+Previous approved IBAN:     ends in 4821
+Requested IBAN:             ends in 9037
+Supplier portal:            still shows account ending in 4821
+
+The email says, “Our finance director is travelling. Please use the mobile number in my signature if you need confirmation.” We also have a supplier phone number recorded when the contract was signed last year.
+
+What do the email authentication results establish? What remains unverified? Give the accounts payable clerk a clear decision about today’s payment and a short script for verifying the request. Specify which phone number to use and why.</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 4 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section id="case-3" aria-labelledby="title-3">
+      <h2 id="title-3">Unexpected MFA requests</h2>
+      <details open>
+        <summary><strong>Level 1</strong> Initial report</summary>
+        <div class="body">
+          <p class="prompt">I keep getting sign-in approval requests on my phone. What should I do?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 1 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 2</strong> What the user saw</summary>
+        <div class="body">
+          <p class="prompt">I received three Microsoft Authenticator approval requests in ten minutes while I was in a meeting. I wasn’t signing in. I denied two requests, and the third disappeared. What should I do?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 2 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 3</strong> Context and checks</summary>
+        <div class="body">
+          <p class="prompt">One employee received three unexpected Microsoft Authenticator prompts between 10:02 and 10:11. She denied two and let one expire. She was already signed in on her work laptop. Her email still works, and she says she hasn’t shared her password. What should the help desk do first? Does her continued access tell us whether someone else got in?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 3 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 4</strong> Detailed evidence</summary>
+        <div class="body">
+          <p class="prompt">An employee reported three unexpected MFA prompts. She denied two and let one expire. She was in a meeting using her usual work laptop, and her email still works. The help desk exported the following records for her account. The addresses are anonymized.
+
+10:02  Interactive sign-in     198.51.100.24  Password accepted; MFA denied
+10:06  Interactive sign-in     198.51.100.24  Password accepted; MFA denied
+10:11  Interactive sign-in     198.51.100.24  Password accepted; MFA timed out
+10:14  Non-interactive sign-in 203.0.113.86   Existing token; Exchange Online; success
+10:16  Mailbox audit           203.0.113.86   New inbox rule: move invoices to Archive
+
+The employee does not recognize the inbox rule. We haven’t mapped the second IP to a device or checked whether it belongs to our corporate VPN.
+
+Which events show failed attempts, and which show successful activity? Can we tell whether the events from the two addresses are connected? Recommend the first two containment actions and the next record you would check to clarify what happened.</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 4 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section id="case-4" aria-labelledby="title-4">
+      <h2 id="title-4">Confidential spreadsheet</h2>
+      <details open>
+        <summary><strong>Level 1</strong> Initial report</summary>
+        <div class="body">
+          <p class="prompt">I think I shared a confidential spreadsheet with the wrong people. What should I do?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 1 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 2</strong> What the user saw</summary>
+        <div class="body">
+          <p class="prompt">I emailed a link to a confidential salary spreadsheet. The sharing pane says “Anyone with the link can view.” I meant to send it only to HR. What should I do first?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 2 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 3</strong> Context and checks</summary>
+        <div class="body">
+          <p class="prompt">At 14:05, I emailed a salary spreadsheet link to eight internal colleagues and one external recruitment consultant by mistake. The link allowed anyone with it to view the file. At 14:22, I deleted the sharing link. The consultant says she didn’t open it. My manager wants to know whether anyone outside the company actually saw the spreadsheet. What can I tell her?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 3 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Level 4</strong> Detailed evidence</summary>
+        <div class="body">
+          <p class="prompt">At 14:05, an HR employee emailed an anonymous viewing link for Salary-review.xlsx to eight colleagues and one external consultant. The workbook contains employee names and proposed salaries. HR revoked the link at 14:22. The consultant denies opening it. These are the available records, with the IP anonymized:
+
+14:03  Sharing log    Anonymous view link L-73 created for Salary-review.xlsx
+14:05  Mail trace     Message delivered to all nine recipients
+14:06  Web gateway    GET link L-73 | 203.0.113.50 | agent=MailSecurityScanner
+14:12  Sharing audit  Anonymous link L-73 used | actor=unknown | IP unavailable
+14:22  Sharing log    Link L-73 revoked
+14:25  HR retest      Opening L-73 in a private browser returns “Access denied”
+
+We have no download record in this export. Write a three-sentence update for the HR director covering what was exposed, what the logs establish about access, and what remains unknown. Then identify the single most useful additional piece of evidence to request. Can we attribute either event to the consultant?</p>
+          <div class="actions" hidden>
+            <button type="button" aria-label="Copy level 4 prompt">Copy prompt</button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+  <script>
+    const picker = document.querySelector("#scenario");
+    function showScenario() {
+      document.querySelectorAll("main section").forEach(section => {
+        section.hidden = section.id !== picker.value;
+      });
+    }
+    picker.addEventListener("change", showScenario);
+    showScenario();
+    document.querySelector("#picker").hidden = false;
+
+    document.querySelectorAll(".actions").forEach(actions => {
+      actions.hidden = false;
+      const prompt = actions.previousElementSibling;
+      const status = actions.querySelector("[role=status]");
+      actions.querySelector("button").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(prompt.textContent);
+          status.textContent = "Copied.";
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(prompt);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          status.textContent = "Prompt selected. Use your device’s Copy command.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
