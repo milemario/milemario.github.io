@@ -1,0 +1,1828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a111c">
+<title>SOC Shift | Investigation Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#0a111c;
+  --panel:#101b29;
+  --panel-2:#142232;
+  --line:#263649;
+  --muted:#91a1b3;
+  --text:#edf4f7;
+  --green:#b7f36b;
+  --green-d:#1d3420;
+  --amber:#ffca74;
+  --red:#ff7777;
+  --blue:#83c7ff;
+  --shadow:0 18px 48px #03081166
+}
+
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0;
+  background:radial-gradient(ellipse at 78% -8%,#1a2a38 0,transparent 36%),var(--bg);
+  color:var(--text);
+  font:14px/1.5 'DM Sans',system-ui,sans-serif;
+  min-height:100vh
+}
+button,input,textarea,select {
+  font:inherit
+}
+button {
+  cursor:pointer
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {
+  outline:2px solid var(--green);
+  outline-offset:2px
+}
+::selection {
+  background:#b7f36b55;
+  color:#fff
+}
+.mono {
+  font-family:'DM Mono',ui-monospace,monospace
+}
+.app {
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:250px minmax(0,1fr)
+}
+.side {
+  background:#0d1723;
+  border-right:1px solid #1d2b3a;
+  padding:25px 15px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:26px
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:0 9px
+}
+.brand-mark {
+  width:35px;
+  height:35px;
+  border-radius:11px;
+  background:var(--green);
+  color:#182414;
+  display:grid;
+  place-items:center;
+  font-size:20px;
+  font-weight:800;
+  box-shadow:0 0 24px #b7f36b22
+}
+.brand-name {
+  font-size:16px;
+  font-weight:800;
+  letter-spacing:.11em
+}
+.brand-sub {
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:.12em;
+  text-transform:uppercase
+}
+.nav-label {
+  color:#708195;
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.14em;
+  font-weight:700;
+  padding:0 10px 7px
+}
+.case-nav {
+  display:grid;
+  gap:7px
+}
+.case-button {
+  width:100%;
+  text-align:left;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:transparent;
+  color:var(--muted);
+  padding:11px 10px;
+  display:grid;
+  grid-template-columns:28px 1fr auto;
+  gap:9px;
+  align-items:center;
+  transition:.18s
+}
+.case-button:hover {
+  background:#142232;
+  color:var(--text)
+}
+.case-button.active {
+  border-color:#446031;
+  background:linear-gradient(115deg,#1b2c20,#142232 78%);
+  color:var(--text)
+}
+.case-no {
+  width:27px;
+  height:27px;
+  border-radius:8px;
+  background:#1c2a38;
+  display:grid;
+  place-items:center;
+  color:#a7b8c8;
+  font-size:10px;
+  font-weight:700
+}
+.case-button.active .case-no {
+  background:var(--green);
+  color:#1a2913
+}
+.case-name {
+  font-size:12px;
+  font-weight:700;
+  line-height:1.25
+}
+.case-level {
+  font-size:10px;
+  color:#718195;
+  margin-top:3px
+}
+.case-status {
+  font-size:10px;
+  color:var(--green)
+}
+.side-bottom {
+  margin-top:auto;
+  border:1px solid #223346;
+  border-radius:13px;
+  background:#111e2d;
+  padding:13px
+}
+.side-bottom strong {
+  display:block;
+  font-size:11px;
+  margin-bottom:4px
+}
+.side-bottom p {
+  margin:0;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5
+}
+.side-bottom .pill {
+  margin-top:10px
+}
+.main {
+  min-width:0;
+  padding:24px clamp(16px,3.2vw,48px) 46px;
+  max-width:1600px;
+  width:100%;
+  margin:0 auto
+}
+.topbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:24px
+}
+.eyebrow {
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--muted);
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:8px
+}
+.live-dot {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 13px var(--green)
+}
+.top-actions {
+  display:flex;
+  gap:9px;
+  align-items:center
+}
+.language {
+  display:inline-flex;
+  padding:3px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#111c29
+}
+.language button {
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:700;
+  padding:6px 9px
+}
+.language button.active {
+  background:#273847;
+  color:var(--text)
+}
+.quiet-button,.primary-button,.secondary-button,.copy-button,.outline-button {
+  border-radius:9px;
+  border:1px solid var(--line);
+  color:var(--text);
+  background:#152232;
+  padding:9px 12px;
+  font-size:12px;
+  font-weight:700;
+  transition:.18s
+}
+.quiet-button:hover,.secondary-button:hover,.copy-button:hover,.outline-button:hover {
+  border-color:#5a7387;
+  background:#1b2b3c
+}
+.primary-button {
+  background:var(--green);
+  color:#15220e;
+  border-color:var(--green);
+  font-weight:800
+}
+.primary-button:hover {
+  background:#c9ff85;
+  transform:translateY(-1px)
+}
+.primary-button:disabled {
+  opacity:.55;
+  cursor:default;
+  transform:none
+}
+.outline-button {
+  background:transparent
+}
+.timer {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--muted);
+  font-size:11px
+}
+.timer b {
+  color:var(--text);
+  font-size:12px;
+  font-weight:500
+}
+.mast {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:22px;
+  margin-bottom:17px
+}
+.mast h1 {
+  font-size:clamp(26px,3vw,38px);
+  letter-spacing:-.045em;
+  line-height:1.05;
+  margin:8px 0 8px
+}
+.mast p {
+  margin:0;
+  color:var(--muted);
+  max-width:680px
+}
+.alert-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:#3b2818;
+  border:1px solid #70502d;
+  color:var(--amber);
+  border-radius:999px;
+  padding:6px 10px;
+  font-weight:700;
+  font-size:10px;
+  letter-spacing:.055em;
+  text-transform:uppercase
+}
+.score-card {
+  min-width:127px;
+  text-align:right;
+  padding-top:4px
+}
+.score-label {
+  font-size:10px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.12em
+}
+.score-value {
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:-.04em
+}
+.score-value small {
+  font-size:12px;
+  color:var(--muted);
+  font-weight:600
+}
+.brief-grid {
+  display:grid;
+  grid-template-columns:1.5fr 1fr;
+  gap:12px;
+  margin-bottom:13px
+}
+.card {
+  border:1px solid var(--line);
+  background:linear-gradient(140deg,#132130,#101a27);
+  border-radius:14px;
+  box-shadow:var(--shadow)
+}
+.brief-card {
+  padding:16px 18px
+}
+.section-kicker {
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.13em;
+  color:#8295a7;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:8px
+}
+.section-icon {
+  width:23px;
+  height:23px;
+  border-radius:7px;
+  background:#243448;
+  color:var(--green);
+  display:grid;
+  place-items:center;
+  font-size:12px
+}
+.brief-card h2 {
+  font-size:14px;
+  margin:12px 0 6px
+}
+.brief-card p {
+  font-size:12px;
+  color:#bdc9d4;
+  margin:0
+}
+.brief-card .context-line {
+  margin-top:10px;
+  border-top:1px solid #253546;
+  padding-top:9px;
+  color:#8496a7
+}
+.context-line strong {
+  color:#c9d6df
+}
+.ai-card {
+  padding:16px 17px;
+  display:flex;
+  flex-direction:column;
+  gap:9px
+}
+.ai-card p {
+  font-size:11px;
+  color:var(--muted);
+  margin:0
+}
+.ai-card-actions {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:auto
+}
+.copy-button {
+  padding:8px 10px
+}
+.copy-button.primary {
+  border-color:#466b32;
+  background:#203322;
+  color:var(--green)
+}
+.copy-button .copy-icon {
+  margin-right:5px
+}
+.workspace {
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);
+  gap:13px;
+  align-items:start
+}
+.log-card {
+  overflow:hidden
+}
+.card-head {
+  padding:14px 15px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px
+}
+.card-head-left {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0
+}
+.card-head h2 {
+  font-size:13px;
+  margin:0
+}
+.subhead {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:2px
+}
+.log-count {
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:4px 7px;
+  color:#a9bac9;
+  font-size:10px;
+  white-space:nowrap
+}
+.log-tools {
+  padding:11px 14px;
+  display:flex;
+  gap:7px;
+  align-items:center;
+  border-bottom:1px solid #1c2b3a;
+  flex-wrap:wrap
+}
+.search-wrap {
+  position:relative;
+  flex:1;
+  min-width:135px
+}
+.search-wrap span {
+  position:absolute;
+  left:10px;
+  top:8px;
+  color:#708399;
+  font-size:12px
+}
+.search-input,.source-select {
+  height:31px;
+  border:1px solid #2a3a4c;
+  border-radius:8px;
+  background:#0e1925;
+  color:var(--text);
+  font-size:11px
+}
+.search-input {
+  width:100%;
+  padding:0 10px 0 29px
+}
+.source-select {
+  padding:0 8px;
+  min-width:99px
+}
+.log-tools .copy-button {
+  padding:7px 9px;
+  font-size:10px
+}
+.log-scroll {
+  height:343px;
+  overflow:auto;
+  background:#0c1520;
+  padding:7px 0;
+  scrollbar-color:#37495b #0c1520;
+  scrollbar-width:thin
+}
+.log-row {
+  min-height:27px;
+  padding:5px 11px;
+  display:grid;
+  grid-template-columns:52px 1fr;
+  gap:9px;
+  align-items:start;
+  color:#b8c5d1;
+  font-size:10px;
+  line-height:1.55;
+  border-left:2px solid transparent;
+  cursor:pointer
+}
+.log-row:hover {
+  background:#142333
+}
+.log-row.selected {
+  background:#1b2c3b;
+  border-left-color:var(--green)
+}
+.event-id {
+  color:#71879b;
+  user-select:none
+}
+.log-row.key .event-id {
+  color:var(--amber)
+}
+.log-line {
+  overflow-wrap:anywhere
+}
+.log-line .source {
+  color:#86b9db
+}
+.log-line .action {
+  color:#c2e69d
+}
+.log-empty {
+  padding:32px 15px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px
+}
+.log-foot {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 14px;
+  color:#8495a5;
+  font-size:10px;
+  border-top:1px solid var(--line)
+}
+.investigation {
+  padding:0 0 15px;
+  overflow:hidden
+}
+.investigation-head {
+  padding:14px 15px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px
+}
+.investigation-head h2 {
+  font-size:13px;
+  margin:0
+}
+.points-tag {
+  font-size:10px;
+  color:var(--green);
+  font-weight:700
+}
+.questions {
+  padding:0 15px
+}
+.question {
+  padding:14px 0 12px;
+  border-bottom:1px solid #253444
+}
+.question:last-child {
+  border-bottom:0
+}
+.question-title {
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+  font-weight:700;
+  font-size:11px;
+  line-height:1.5;
+  margin-bottom:9px
+}
+.q-number {
+  width:20px;
+  height:20px;
+  border:1px solid #324658;
+  border-radius:6px;
+  display:grid;
+  place-items:center;
+  color:#a9bbcb;
+  font-size:9px;
+  flex:0 0 auto
+}
+.options {
+  display:grid;
+  gap:5px
+}
+.option {
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+  padding:7px 8px;
+  border:1px solid #263748;
+  border-radius:8px;
+  background:#0f1a26;
+  color:#c2cdd7;
+  font-size:10px;
+  cursor:pointer;
+  transition:.15s
+}
+.option:hover {
+  border-color:#597184;
+  background:#152435
+}
+.option input {
+  appearance:none;
+  width:12px;
+  height:12px;
+  border:1px solid #566b7e;
+  border-radius:50%;
+  margin:1px 0 0;
+  flex:0 0 auto
+}
+.option input:checked {
+  border:4px solid var(--green);
+  background:#14201a
+}
+.option.correct {
+  border-color:#59873a;
+  background:#1c2e20
+}
+.option.wrong {
+  border-color:#814242;
+  background:#321f22
+}
+.cite-wrap {
+  margin-top:9px;
+  display:flex;
+  gap:8px;
+  align-items:center
+}
+.cite-wrap label {
+  font-size:9px;
+  color:#8294a6;
+  white-space:nowrap
+}
+.cite-input {
+  min-width:0;
+  flex:1;
+  height:28px;
+  padding:0 8px;
+  border:1px solid #293b4e;
+  border-radius:7px;
+  background:#0d1722;
+  color:var(--text);
+  font:10px 'DM Mono',monospace
+}
+.cite-result {
+  font-size:9px;
+  color:var(--muted);
+  min-width:42px;
+  text-align:right
+}
+.decision-card {
+  margin:10px 15px 0;
+  padding:12px;
+  border:1px solid #2d4052;
+  border-radius:10px;
+  background:#0e1925
+}
+.decision-card h3 {
+  font-size:11px;
+  margin:0 0 8px
+}
+.decision-options {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px
+}
+.decision-option {
+  border:1px solid #34485b;
+  border-radius:8px;
+  background:#121f2d;
+  color:#aebbc7;
+  padding:8px 4px;
+  font-size:10px;
+  font-weight:700
+}
+.decision-option:hover {
+  border-color:#8298aa;
+  color:white
+}
+.decision-option.active {
+  border-color:var(--green);
+  background:#213323;
+  color:var(--green)
+}
+.text-block {
+  margin:13px 15px 0
+}
+.text-block label {
+  display:block;
+  font-size:10px;
+  color:#aab8c5;
+  font-weight:700;
+  margin-bottom:6px
+}
+.text-block textarea {
+  width:100%;
+  resize:vertical;
+  min-height:62px;
+  background:#0d1722;
+  border:1px solid #2a3a4c;
+  border-radius:8px;
+  color:var(--text);
+  padding:9px;
+  font-size:10px;
+  line-height:1.5
+}
+.text-block textarea::placeholder {
+  color:#647688
+}
+.submit-area {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+  padding:13px 15px 0
+}
+.submit-hint {
+  font-size:9px;
+  color:#7f91a2
+}
+.feedback {
+  display:none;
+  margin:14px 15px 0;
+  padding:13px;
+  border:1px solid #4b6937;
+  border-radius:10px;
+  background:#18291c
+}
+.feedback.show {
+  display:block
+}
+.feedback-top {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px
+}
+.feedback h3 {
+  margin:0;
+  font-size:13px
+}
+.feedback-score {
+  color:var(--green);
+  font-weight:800;
+  font-size:15px
+}
+.feedback p {
+  color:#c0cec0;
+  font-size:10px;
+  margin:8px 0
+}
+.feedback-list {
+  display:grid;
+  gap:6px;
+  margin-top:9px
+}
+.feedback-item {
+  font-size:10px;
+  color:#aebda9
+}
+.feedback-item b {
+  color:var(--text)
+}
+.reveal {
+  margin-top:9px;
+  padding-top:9px;
+  border-top:1px solid #354936
+}
+.reveal summary {
+  font-size:10px;
+  color:var(--green);
+  cursor:pointer;
+  font-weight:700
+}
+.reveal p {
+  margin:8px 0 0
+}
+.handoff {
+  margin-top:13px;
+  padding:15px 17px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:12px;
+  align-items:center
+}
+.handoff h2 {
+  font-size:12px;
+  margin:0 0 3px
+}
+.handoff p {
+  font-size:10px;
+  color:var(--muted);
+  margin:0
+}
+.handoff .right {
+  display:flex;
+  gap:8px;
+  align-items:center
+}
+.pill {
+  display:inline-flex;
+  align-items:center;
+  border:1px solid #34485a;
+  background:#142333;
+  color:#afbdca;
+  border-radius:999px;
+  padding:4px 8px;
+  font-size:9px;
+  font-weight:700
+}
+.footnote {
+  font-size:10px;
+  color:#708195;
+  margin:18px 2px 0
+}
+.toast {
+  position:fixed;
+  right:22px;
+  bottom:22px;
+  z-index:5;
+  padding:10px 14px;
+  border:1px solid #4d653b;
+  border-radius:9px;
+  background:#1d2c20;
+  color:#d6f9b5;
+  font-size:11px;
+  box-shadow:var(--shadow);
+  opacity:0;
+  transform:translateY(10px);
+  pointer-events:none;
+  transition:.2s
+}
+.toast.show {
+  opacity:1;
+  transform:translateY(0)
+}
+.modal-backdrop {
+  position:fixed;
+  inset:0;
+  background:#020811cc;
+  z-index:10;
+  display:none;
+  place-items:center;
+  padding:18px
+}
+.modal-backdrop.show {
+  display:grid
+}
+.modal {
+  width:min(480px,100%);
+  border:1px solid #35495a;
+  border-radius:16px;
+  background:#111e2d;
+  padding:21px;
+  box-shadow:0 30px 100px #0009
+}
+.modal h2 {
+  font-size:21px;
+  margin:8px 0
+}
+.modal p {
+  font-size:12px;
+  color:#adbdca;
+  margin:0 0 16px
+}
+.modal input {
+  width:100%;
+  height:42px;
+  border:1px solid #36495b;
+  border-radius:9px;
+  background:#0c1621;
+  color:var(--text);
+  padding:0 12px;
+  margin:0 0 11px
+}
+.modal-actions {
+  display:flex;
+  justify-content:flex-end;
+  gap:8px
+}
+.empty-state {
+  padding:50px 20px;
+  text-align:center;
+  color:var(--muted)
+}
+
+@media(max-width:1050px) {
+  .app {
+    grid-template-columns:210px minmax(0,1fr)
+  }
+  .workspace {
+    grid-template-columns:1fr
+  }
+  .log-scroll {
+    height:300px
+  }
+  .investigation {
+    max-width:none
+  }
+  .brief-grid {
+    grid-template-columns:1.2fr 1fr
+  }
+  
+}
+
+@media(max-width:700px) {
+  .app {
+    display:block
+  }
+  .side {
+    position:static;
+    padding:13px 14px;
+    border-right:0;
+    border-bottom:1px solid #1d2b3a;
+    gap:11px
+  }
+  .brand {
+    padding:0 4px
+  }
+  .case-nav {
+    display:flex;
+    overflow:auto;
+    padding-bottom:3px
+  }
+  .nav-label {
+    display:none
+  }
+  .case-button {
+    min-width:170px;
+    width:auto;
+    padding:7px
+  }
+  .side-bottom {
+    display:none
+  }
+  .main {
+    padding:17px 13px 30px
+  }
+  .topbar {
+    margin-bottom:17px
+  }
+  .mast {
+    display:block
+  }
+  .score-card {
+    text-align:left;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-top:12px
+  }
+  .score-value {
+    font-size:18px
+  }
+  .brief-grid {
+    grid-template-columns:1fr
+  }
+  .workspace {
+    grid-template-columns:minmax(0,1fr)
+  }
+  .card-head {
+    padding:12px
+  }
+  .log-tools {
+    padding:9px
+  }
+  .handoff {
+    grid-template-columns:1fr
+  }
+  .handoff .right {
+    justify-content:flex-start
+  }
+  .timer {
+    display:none
+  }
+  .top-actions .quiet-button {
+    padding:7px
+  }
+  .score-card .score-label {
+    font-size:9px
+  }
+  .log-scroll {
+    height:280px
+  }
+  .card {
+    border-radius:12px
+  }
+  
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="brand-mark">S</div><div><div class="brand-name">SOC SHIFT</div><div class="brand-sub" data-i="brandSub"></div></div></div>
+    <div><div class="nav-label" data-i="casesLabel"></div><nav class="case-nav" id="caseNav" aria-label="Cases"></nav></div>
+    <div class="side-bottom"><strong data-i="trainingNoteTitle"></strong><p data-i="trainingNote"></p><span class="pill">SYNTHETIC DATA</span></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="eyebrow"><span class="live-dot"></span><span data-i="topEyebrow"></span></div>
+      <div class="top-actions">
+        <div class="timer"><span>◷</span><span data-i="elapsedLabel"></span><b class="mono" id="timer">00:00</b></div>
+        <div class="language" aria-label="Language"><button id="langEn" type="button">EN</button><button id="langHu" type="button">HU</button></div>
+        <button class="quiet-button" id="startShift"></button>
+      </div>
+    </div>
+    <section class="mast">
+      <div><span class="alert-chip"><span>●</span><span data-i="alertOpen"></span></span><h1 id="caseTitle"></h1><p id="caseSubtitle"></p></div>
+      <div class="score-card"><div class="score-label" data-i="bestScore"></div><div class="score-value"><span id="bestScoreValue">—</span> <small>/ 100</small></div></div>
+    </section>
+    <section class="brief-grid">
+      <article class="card brief-card"><div class="section-kicker"><span class="section-icon">▣</span><span data-i="briefingLabel"></span></div><h2 data-i="incidentContext"></h2><p id="caseBrief"></p><p class="context-line"><strong data-i="environmentLabel"></strong> <span id="caseContext"></span></p></article>
+      <article class="card ai-card"><div class="section-kicker"><span class="section-icon">✳</span><span data-i="aiAssist"></span></div><p data-i="aiAssistCopy"></p><div class="ai-card-actions"><button class="copy-button primary" id="copyPrompt"><span class="copy-icon">▣</span><span data-i="copyStarter"></span></button><button class="copy-button" id="copyBrief"><span class="copy-icon">▣</span><span data-i="copyBrief"></span></button><button class="copy-button" id="copyAll"><span class="copy-icon">▣</span><span data-i="copyLogs"></span></button></div></article>
+    </section>
+    <section class="workspace">
+      <article class="card log-card">
+        <div class="card-head"><div class="card-head-left"><span class="section-icon">≋</span><div><h2 data-i="logTitle"></h2><div class="subhead" data-i="logSubtitle"></div></div></div><span class="log-count mono" id="logCount"></span></div>
+        <div class="log-tools"><div class="search-wrap"><span>⌕</span><input class="search-input" id="logSearch" type="search" autocomplete="off"></div><select class="source-select" id="sourceFilter" aria-label="Filter by source"></select><button class="copy-button" id="copySelected"></button></div>
+        <div class="log-scroll" id="logRows" role="list" aria-label="Case logs"></div>
+        <div class="log-foot"><span id="shownCount"></span><span data-i="clickLogHint"></span></div>
+      </article>
+      <article class="card investigation">
+        <div class="investigation-head"><div class="card-head-left"><span class="section-icon">⌑</span><div><h2 data-i="answerTitle"></h2><div class="subhead" data-i="answerSub"></div></div></div><span class="points-tag">40 + 35 pts</span></div>
+        <div class="questions" id="questions"></div>
+        <div class="decision-card"><h3 data-i="dispositionQuestion"></h3><div class="decision-options" id="decisionOptions"></div></div>
+        <div class="text-block"><label for="handoffText" data-i="handoffLabel"></label><textarea id="handoffText"></textarea></div>
+        <div class="text-block"><label for="verifyText" data-i="verifyLabel"></label><textarea id="verifyText"></textarea></div>
+        <div class="submit-area"><span class="submit-hint" data-i="submitHint"></span><button class="primary-button" id="submitCase"></button></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </article>
+    </section>
+    <section class="card handoff"><div><h2 data-i="playNoteTitle"></h2><p data-i="playNote"></p></div><div class="right"><span class="pill" data-i="manualWorkflow"></span><button class="outline-button" id="resetCase"></button></div></section>
+    <p class="footnote" data-i="footnote"></p>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal-backdrop" id="startModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><span class="alert-chip"><span>●</span><span data-i="incomingShift"></span></span><h2 id="modalTitle" data-i="welcomeTitle"></h2><p data-i="welcomeBody"></p><input id="teamName" maxlength="32" autocomplete="nickname"><div class="modal-actions"><button class="quiet-button" id="cancelStart"></button><button class="primary-button" id="confirmStart"></button></div></div></div>
+<script>
+const strings={
+en:{brandSub:'AI-assisted SOC training',
+    casesLabel:'Incident queue',
+    trainingNoteTitle:'Training room',
+    trainingNote:'Use a chatbot as an analysis aid. Verify its claims against the raw events before you submit.',
+    topEyebrow:'Analyst workspace · Training environment',
+    elapsedLabel:'SHIFT',
+    alertOpen:'ACTIVE INVESTIGATION',
+    bestScore:'BEST CASE SCORE',
+    briefingLabel:'CASE BRIEFING',
+    incidentContext:'Incident context',
+    environmentLabel:'ENVIRONMENT',
+    aiAssist:'AI ANALYSIS WORKFLOW',
+    aiAssistCopy:'Open your course-approved chatbot in another tab. Give it the brief and logs, ask for leads with event IDs, then check those events here. For the largest case, paste logs in batches.',
+    copyStarter:'Copy starter prompt',
+    copyBrief:'Copy briefing',
+    copyLogs:'Copy all logs',
+    logTitle:'Event log',
+    logSubtitle:'Click rows to select evidence. Search by ID, username, IP, or event type.',
+    copySelected:'Copy selected',
+    clickLogHint:'Click a row to select it',
+    answerTitle:'Investigation report',
+    answerSub:'Answer from the evidence. Cite event IDs for each conclusion.',
+    dispositionQuestion:'What is your recommended disposition?',
+    handoffLabel:'Shift handoff · What happened, what is uncertain, and what should happen next?',
+    verifyLabel:'AI verification note · What chatbot claim did you check against the log?',
+    submitHint:'Evidence IDs count toward your score',
+    submitCase:'Submit investigation',
+    playNoteTitle:'Working with an external chatbot',
+    playNote:'This simulator does not connect to an AI model. Copy the case packet into a chatbot approved for your class, then return here to complete the report.',
+    manualWorkflow:'MANUAL CHATBOT WORKFLOW',
+    resetCase:'Reset case',
+    footnote:'All organizations, accounts, addresses, and events in this simulator are fictional. Use only a classroom-approved chatbot.',
+    incomingShift:'NEW SHIFT',
+    welcomeTitle:'Take the SOC desk',
+    welcomeBody:'Enter a team or analyst name to begin. You can change cases at any time. The timer starts when you begin your shift.',
+    teamPlaceholder:'Team or analyst name',
+    cancel:'Later',
+    begin:'Start shift',
+    started:'Shift started',
+    alertLabel:'ALERT',
+    severity:'SEVERITY',
+    sourceLabel:'SOURCES',
+    records:'records',
+    filterAll:'All sources',
+    noLogs:'No events match that search.',
+    noEvidence:'No event IDs cited',
+    caseSubmitted:'Investigation submitted',
+    scoreLabel:'Case score',
+    answerScore:'Answers',
+    evidenceScore:'Evidence',
+    decisionScore:'Disposition',
+    verificationScore:'AI verification',
+    right:'Correct',
+    partial:'Partial',
+    review:'Review',
+    needed:'Required evidence',
+    answerKey:'Case debrief',
+    keyTitle:'Expected finding',
+    decisionCorrect:'Disposition matches the case key.',
+    decisionWrong:'Recommended disposition does not match the case key.',
+    verificationGood:'Verification note recorded.',
+    verificationPartial:'Add a specific claim and say how you checked it.',
+    handoffMissing:'Add a short handoff before submitting.',
+    caseSaved:'Best score saved',
+    promptRole:'You are helping a SOC analyst triage a training alert.',
+    promptTask:'Review the case briefing and synthetic logs below. Identify up to three investigation leads. For each lead, cite exact event IDs, separate what the logs directly show from what you infer, and suggest the next verification step. Flag anything the logs cannot establish. Do not invent events.',
+    promptBrief:'CASE BRIEFING',
+    promptLogs:'EVENT LOGS',
+    copied:'Copied to clipboard',
+    copyFailed:'Clipboard access failed. Select and copy the log text manually.',
+    fullPacket:'Copying all events. Large cases may exceed a chatbot message limit. If needed, paste the briefing and logs in batches while keeping event IDs.',
+    selectedPacket:'No log rows selected.',
+    startedLabel:'Started',
+    noScore:'—',
+    decisionOptions:['Close',
+    'Monitor',
+    'Escalate'],
+    caseCounter:'CASE',
+    logCounter:'SHOWING',
+    caseLevel:['FOUNDATION',
+    'INTERMEDIATE',
+    'ADVANCED'],
+    qLabel:'Question',
+    citePlaceholder:'e.g. E125, E126',
+    handoffPlaceholder:'Example: At 09:08, the account had an MFA denial followed by an approval from a new device. The same session downloaded finance files. Escalate, revoke the session, and confirm with the employee.',
+    verifyPlaceholder:'Name one chatbot finding. Point to the event ID you checked and note whether the log supports it.',
+    briefCopies:['starter prompt',
+    'briefing',
+    'event log'],
+    completeLabel:'CASE COMPLETE',
+    nextCase:'Next case',
+    closeDebrief:'Close debrief',
+    allEvidence:'Cited evidence',
+    answerReview:'Answer review',
+    notEnough:'—',
+    noTeam:'SOC Team'},
+  
+hu:{brandSub:'AI-támogatott SOC-képzés',
+    casesLabel:'Incidenssor',
+    trainingNoteTitle:'Gyakorló környezet',
+    trainingNote:'Használj chatbotot elemzési segítségként. Beküldés előtt ellenőrizd az állításait az eredeti naplóeseményekben.',
+    topEyebrow:'Elemzői munkafelület · Gyakorlókörnyezet',
+    elapsedLabel:'MŰSZAK',
+    alertOpen:'AKTÍV VIZSGÁLAT',
+    bestScore:'LEGJOBB EREDMÉNY',
+    briefingLabel:'ESETLEÍRÁS',
+    incidentContext:'Incidens körülményei',
+    environmentLabel:'KÖRNYEZET',
+    aiAssist:'AI-ELEMZÉSI FOLYAMAT',
+    aiAssistCopy:'Nyisd meg a kurzuson engedélyezett chatbotot egy másik lapon. Add meg neki az esetleírást és a naplókat, kérj eseményazonosítókkal alátámasztott nyomokat, majd ellenőrizd őket itt. A leghosszabb eset naplóit több részletben illeszd be.',
+    copyStarter:'Kezdő prompt másolása',
+    copyBrief:'Esetleírás másolása',
+    copyLogs:'Összes napló másolása',
+    logTitle:'Eseménynapló',
+    logSubtitle:'Kattints sorokra a bizonyíték kijelöléséhez. Keress azonosítóra, felhasználóra, IP-címre vagy eseménytípusra.',
+    copySelected:'Kijelöltek másolása',
+    clickLogHint:'Kattints egy sor kijelöléséhez',
+    answerTitle:'Vizsgálati jelentés',
+    answerSub:'A bizonyítékok alapján válaszolj. Minden következtetéshez adj meg eseményazonosítókat.',
+    dispositionQuestion:'Mi legyen az incidens kezelése?',
+    handoffLabel:'Műszakátadás · Mi történt, mi bizonytalan, és mi legyen a következő lépés?',
+    verifyLabel:'AI-ellenőrzési megjegyzés · Melyik chatbot-állítást ellenőrizted a naplóban?',
+    submitHint:'Az eseményazonosítók növelik a pontszámot',
+    submitCase:'Vizsgálat beküldése',
+    playNoteTitle:'Munka külső chatbottal',
+    playNote:'A szimulátor nem kapcsolódik AI-modellhez. Másold az eset adatait az órán engedélyezett chatbotba, majd térj vissza a jelentés kitöltéséhez.',
+    manualWorkflow:'KÜLSŐ CHATBOT',
+    resetCase:'Eset alaphelyzetbe',
+    footnote:'A szimulátorban minden szervezet, fiók, cím és esemény kitalált. Csak az órán engedélyezett chatbotot használd.',
+    incomingShift:'ÚJ MŰSZAK',
+    welcomeTitle:'Vedd át a SOC-pultot',
+    welcomeBody:'A kezdéshez add meg a csapat vagy az elemző nevét. Az esetek között bármikor válthatsz. Az időmérő a műszak indításakor indul.',
+    teamPlaceholder:'Csapat vagy elemző neve',
+    cancel:'Mégse',
+    begin:'Műszak indítása',
+    started:'A műszak elindult',
+    alertLabel:'RIASZTÁS',
+    severity:'SÚLYOSSÁG',
+    sourceLabel:'FORRÁSOK',
+    records:'sor',
+    filterAll:'Minden forrás',
+    noLogs:'Nincs a keresésnek megfelelő esemény.',
+    noEvidence:'Nincs megadott eseményazonosító',
+    caseSubmitted:'Vizsgálat beküldve',
+    scoreLabel:'Esetpontszám',
+    answerScore:'Válaszok',
+    evidenceScore:'Bizonyíték',
+    decisionScore:'Kezelés',
+    verificationScore:'AI-ellenőrzés',
+    right:'Helyes',
+    partial:'Részleges',
+    review:'Ellenőrizd',
+    needed:'Elvárt bizonyíték',
+    answerKey:'Eset kiértékelése',
+    keyTitle:'Elvárt megállapítás',
+    decisionCorrect:'A javasolt kezelés egyezik az eset megoldásával.',
+    decisionWrong:'A javasolt kezelés nem egyezik az eset megoldásával.',
+    verificationGood:'Az ellenőrzési megjegyzés rögzítve.',
+    verificationPartial:'Írj le egy konkrét állítást és azt, hogyan ellenőrizted.',
+    handoffMissing:'Beküldés előtt írj rövid műszakátadást.',
+    caseSaved:'Legjobb eredmény mentve',
+    promptRole:'Egy SOC-elemzőnek segítesz egy gyakorló riasztás kivizsgálásában.',
+    promptTask:'Vizsgáld meg az esetleírást és a szintetikus naplókat. Azonosíts legfeljebb három vizsgálati nyomot. Mindegyikhez adj meg pontos eseményazonosítókat, különítsd el, mit mutatnak közvetlenül a naplók attól, amit csak következtetsz, és javasolj következő ellenőrzési lépést. Jelezd, amit a naplók nem bizonyítanak. Ne találj ki eseményeket.',
+    promptBrief:'ESETLEÍRÁS',
+    promptLogs:'ESEMÉNYNAPLÓ',
+    copied:'Vágólapra másolva',
+    copyFailed:'A vágólap nem érhető el. Jelöld ki és másold ki kézzel a naplószöveget.',
+    fullPacket:'Az összes esemény másolása. A nagy esetek túlléphetik a chatbot üzenetkorlátját. Szükség esetén több részletben illeszd be a leírást és a naplókat, az eseményazonosítók megtartásával.',
+    selectedPacket:'Nincs kijelölt naplósor.',
+    startedLabel:'Indult',
+    noScore:'—',
+    decisionOptions:['Lezárás',
+    'Megfigyelés',
+    'Eszkaláció'],
+    caseCounter:'ESET',
+    logCounter:'MEGJELENÍTVE',
+    caseLevel:['ALAPOZÓ',
+    'KÖZÉPHALADÓ',
+    'HALADÓ'],
+    qLabel:'Kérdés',
+    citePlaceholder:'pl. E125, E126',
+    handoffPlaceholder:'Példa: 09:08-kor a fióknál egy MFA-elutasítást új eszközről érkező jóváhagyás követett. Ugyanez a munkamenet pénzügyi fájlokat töltött le. Eszkaláljuk, vonjuk vissza a munkamenetet, és egyeztessünk a munkatárssal.',
+    verifyPlaceholder:'Nevezz meg egy chatbot-megállapítást. Írd le az ellenőrzött eseményazonosítót és hogy a napló alátámasztja-e.',
+    briefCopies:['kezdő prompt',
+    'esetleírás',
+    'eseménynapló'],
+    completeLabel:'ESET LEZÁRVA',
+    nextCase:'Következő eset',
+    closeDebrief:'Kiértékelés bezárása',
+    allEvidence:'Hivatkozott bizonyíték',
+    answerReview:'Válaszok értékelése',
+    notEnough:'—',
+    noTeam:'SOC-csapat'},
+  
+};
+
+const caseSpecs=[
+ {id:'signin',
+  title:{en:'The unexpected sign-in',
+    hu:'A váratlan bejelentkezés'},
+  subtitle:{en:'A finance employee reports an MFA prompt they did not initiate. Determine whether the alert connects to activity in the cloud file store.',
+    hu:'Egy pénzügyi munkatárs olyan MFA-kérést jelent, amelyet nem ő indított. Vizsgáld meg, kapcsolódik-e az esemény a felhőtárhely aktivitásához.'},
+  brief:{en:'At 09:09 UTC, Kata B. reports receiving an unexpected MFA prompt and says she did not approve any sign-in. Identity monitoring has raised an alert for a new device. The SOC has identity, MFA, and cloud audit logs for the affected workday.',
+    hu:'09:09 UTC-kor Kata B. váratlan MFA-kérést jelent, és azt mondja, hogy nem hagyott jóvá bejelentkezést. Az identitásfigyelő új eszközt jelző riasztást adott. A SOC rendelkezésére állnak az érintett munkanap identitás-, MFA- és felhőnaplói.'},
+  context:{en:'Northbridge Components · Finance workspace · Approved backup CHG-204 runs from 09:15–09:25 UTC as backup.svc on 10.20.4.12.',
+    hu:'Northbridge Components · Pénzügyi munkaterület · A jóváhagyott CHG-204 mentés 09:15–09:25 UTC között fut a backup.svc fiókkal a 10.20.4.12 címen.'},
+  severity:{en:'HIGH',
+    hu:'MAGAS'},
+  sourceList:'IDENTITY · MFA · CLOUD',
+  count:420,
+  start:'2026-11-20T09:00:00Z',
+  step:4,
+  noiseSeed:105,
+  correctDecision:'escalate',
+  dispositionReason:{en:'Treat as suspected account compromise. Revoke session S-77, contact the employee through a trusted channel, and review the affected account and finance files.',
+    hu:'Kezeld feltételezett fiókkompromittálódásként. Vond vissza az S-77 munkamenetet, keresd meg a munkatársat megbízható csatornán, és vizsgáld át a fiókot és az érintett pénzügyi fájlokat.'},
+  fixed:{125:'2026-11-20T09:08:20Z | IDENTITY | MFA_DENY | user=kata.b | ip=198.51.100.42 | attempt=AUTH-77 | device=unregistered',
+    126:'2026-11-20T09:08:24Z | MFA | MFA_APPROVED | user=kata.b | ip=198.51.100.42 | attempt=AUTH-77 | method=push',
+    127:'2026-11-20T09:08:28Z | IDENTITY | SIGN_IN_SUCCESS | user=kata.b | ip=198.51.100.42 | device=unregistered | session=S-77 | risk=new_device',
+    141:'2026-11-20T09:09:24Z | CLOUD | FILE_DOWNLOAD | user=kata.b | session=S-77 | resource=Finance/quarterly-plans | file_count=12 | bytes=50331648',
+    230:'2026-11-20T09:15:20Z | BACKUP | JOB_STARTED | user=backup.svc | host=10.20.4.12 | change=CHG-204 | job=finance-nightly',
+    232:'2026-11-20T09:15:28Z | CLOUD | BULK_READ | user=backup.svc | host=10.20.4.12 | change=CHG-204 | objects=642',
+    375:'2026-11-20T09:24:56Z | BACKUP | JOB_COMPLETE | user=backup.svc | host=10.20.4.12 | change=CHG-204 | status=success'},
+  questions:[
+  {en:'Which account is tied to the unexpected MFA sequence?',
+    hu:'Melyik fiók kapcsolódik a váratlan MFA-folyamathoz?',
+    answer:'kata',
+    evidence:['E125',
+    'E126',
+    'E127'],
+    options:[['kata',
+    'kata.b',
+    'kata.b'],
+    ['backup',
+    'backup.svc',
+    'backup.svc'],
+    ['mira',
+    'mira.d',
+    'mira.d'],
+    ['alex',
+    'alex.t',
+    'alex.t']]},
+  
+  {en:'What sequence do the identity and MFA events show?',
+    hu:'Milyen folyamatot mutatnak az identitás- és MFA-események?',
+    answer:'deny-approve-login',
+    evidence:['E125',
+    'E126',
+    'E127'],
+    options:[['deny-approve-login',
+    'MFA denied, then approved, followed by a successful sign-in',
+    'MFA-elutasítás, majd jóváhagyás, végül sikeres bejelentkezés'],
+    ['success-denial',
+    'Sign-in succeeded before an MFA denial',
+    'A sikeres bejelentkezést MFA-elutasítás előzte meg'],
+    ['two-users',
+    'Two different users approved separate prompts',
+    'Két különböző felhasználó hagyott jóvá egy-egy kérést'],
+    ['no-login',
+    'MFA was denied and no sign-in succeeded',
+    'Az MFA-kérést elutasították, és nem történt sikeres bejelentkezés']]},
+  
+  {en:'What sensitive activity is linked to session S-77?',
+    hu:'Milyen érzékeny tevékenység kapcsolódik az S-77 munkamenethez?',
+    answer:'download-12',
+    evidence:['E141'],
+    options:[['download-12',
+    '12 files were downloaded from the Finance workspace',
+    '12 fájlt töltöttek le a pénzügyi munkaterületről'],
+    ['backup-642',
+    '642 files were read by the backup service',
+    'A mentési szolgáltatás 642 fájlt olvasott be'],
+    ['mail-forward',
+    'A mailbox forwarding rule was created',
+    'Postaláda-továbbítási szabályt hoztak létre'],
+    ['none',
+    'No file activity followed the sign-in',
+    'A bejelentkezés után nem történt fájlművelet']]},
+  
+  {en:'What can the cloud log establish about the downloaded files?',
+    hu:'Mit állapíthat meg a felhőnapló a letöltött fájlokról?',
+    answer:'download-only',
+    evidence:['E141'],
+    options:[['download-only',
+    'It records the download, but does not show what happened to the files afterward',
+    'Rögzíti a letöltést, de nem mutatja meg, mi történt utána a fájlokkal'],
+    ['external-upload',
+    'It proves the files were uploaded to an external server',
+    'Bizonyítja, hogy a fájlokat külső szerverre töltötték fel'],
+    ['backup-dest',
+    'It proves the files went to the approved backup host',
+    'Bizonyítja, hogy a fájlok a jóváhagyott mentési gépre kerültek'],
+    ['deleted',
+    'It shows the files were deleted after download',
+    'A letöltés utáni törlést mutatja']]}
+ ]},
+
+ {id:'maintenance',
+  title:{en:'The noisy credential rotation',
+    hu:'A zajos hitelesítőadat-csere'},
+  subtitle:{en:'Several failed service sign-ins trigger an alert during a planned maintenance window. Decide whether the activity is expected.',
+    hu:'Több sikertelen szolgáltatásfiók-bejelentkezés riasztást vált ki egy tervezett karbantartási időablakban. Döntsd el, hogy a tevékenység várható volt-e.'},
+  brief:{en:'At 10:06 UTC, identity monitoring flags repeated authentication failures from a backup host. The ticket mentions an approved credential rotation earlier that morning, but the on-call analyst has not yet matched the alert to the change record.',
+    hu:'10:06 UTC-kor az identitásfigyelő ismétlődő hitelesítési hibákat jelez egy mentési gépről. A jegy egy aznap reggeli, jóváhagyott hitelesítőadat-cserét említ, de az ügyeletes elemző még nem kapcsolta össze a riasztást a változásnaplóval.'},
+  context:{en:'Northbridge Components · Backup network · CHG-204 authorizes backup.svc credential rotation and the finance backup job from 10:05–10:15 UTC on host 10.20.4.12.',
+    hu:'Northbridge Components · Mentési hálózat · A CHG-204 engedélyezi a backup.svc hitelesítőadat-cseréjét és a pénzügyi mentést 10:05–10:15 UTC között a 10.20.4.12 gépen.'},
+  severity:{en:'MEDIUM',
+    hu:'KÖZEPES'},
+  sourceList:'IDENTITY · CHANGE · BACKUP',
+  count:620,
+  start:'2026-11-20T10:00:00Z',
+  step:2,
+  noiseSeed:209,
+  correctDecision:'close',
+  dispositionReason:{en:'The failures align with the approved rotation and the service recovers with the new credential during the authorized window. Close as expected change activity and retain the change reference.',
+    hu:'A hibák megfelelnek a jóváhagyott cserének, majd a szolgáltatás az új hitelesítőadattal helyreáll az engedélyezett időablakban. Zárd le várható változásként, és rögzítsd a változásazonosítót.'},
+  fixed:{40:'2026-11-20T10:01:20Z | CHANGE | CHANGE_APPROVED | change=CHG-204 | owner=IT-Ops | window=10:05-10:15Z | systems=backup.svc,10.20.4.12',
+    214:'2026-11-20T10:07:08Z | IDENTITY | AUTH_FAILURE | user=backup.svc | host=10.20.4.12 | reason=stale_credential | change=CHG-204',
+    215:'2026-11-20T10:07:10Z | IDENTITY | AUTH_FAILURE | user=backup.svc | host=10.20.4.12 | reason=stale_credential | change=CHG-204',
+    216:'2026-11-20T10:07:12Z | IDENTITY | AUTH_SUCCESS | user=backup.svc | host=10.20.4.12 | credential=v43 | change=CHG-204',
+    233:'2026-11-20T10:07:46Z | BACKUP | JOB_STARTED | user=backup.svc | host=10.20.4.12 | job=finance-nightly | change=CHG-204',
+    260:'2026-11-20T10:08:40Z | BACKUP | TRANSFER_COMPLETE | user=backup.svc | host=10.20.4.12 | dest=backup-vault-02.internal | bytes=99123204 | change=CHG-204',
+    312:'2026-11-20T10:10:24Z | BACKUP | JOB_COMPLETE | user=backup.svc | host=10.20.4.12 | status=success | change=CHG-204'},
+  questions:[
+  {en:'Which identity generated the authentication failures?',
+    hu:'Melyik identitásnál jelentkeztek a hitelesítési hibák?',
+    answer:'backup-svc',
+    evidence:['E214',
+    'E215',
+    'E216'],
+    options:[['backup-svc',
+    'backup.svc on host 10.20.4.12',
+    'backup.svc a 10.20.4.12 gépen'],
+    ['kata',
+    'kata.b from an unregistered device',
+    'kata.b egy nem regisztrált eszközről'],
+    ['finance-user',
+    'A finance employee on a laptop',
+    'Egy pénzügyi munkatárs laptopról'],
+    ['admin',
+    'A privileged administrator account',
+    'Egy emelt jogosultságú rendszergazdai fiók']]},
+  
+  {en:'What explains the failed attempts and recovery?',
+    hu:'Mi magyarázza a sikertelen kísérleteket és a helyreállást?',
+    answer:'stale-v43',
+    evidence:['E214',
+    'E215',
+    'E216'],
+    options:[['stale-v43',
+    'The service retried a stale credential, then authenticated with credential v43',
+    'A szolgáltatás régi hitelesítőadattal próbálkozott, majd a v43 adatokkal sikeresen belépett'],
+    ['password-spray',
+    'Many unrelated accounts were targeted in a password spray',
+    'Jelszószórás több, egymástól független fiók ellen'],
+    ['mfa-fatigue',
+    'An employee approved an unexpected MFA prompt',
+    'Egy munkatárs jóváhagyott egy váratlan MFA-kérést'],
+    ['unknown',
+    'The logs show failures but no later successful authentication',
+    'A napló hibákat mutat, későbbi sikeres belépést nem']]},
+  
+  {en:'How does the activity relate to change CHG-204?',
+    hu:'Hogyan kapcsolódik a tevékenység a CHG-204 változáshoz?',
+    answer:'approved-window',
+    evidence:['E040',
+    'E214',
+    'E233'],
+    options:[['approved-window',
+    'The change authorizes this host and service during the observed window',
+    'A változás az észlelt időablakban engedélyezi ezt a gépet és szolgáltatást'],
+    ['out-of-scope',
+    'The activity is outside the approved systems and time window',
+    'A tevékenység kívül esik a jóváhagyott rendszereken és időablakon'],
+    ['unapproved',
+    'No approved change record exists',
+    'Nincs jóváhagyott változásbejegyzés'],
+    ['unrelated',
+    'The change concerns a different user and system',
+    'A változás másik felhasználóra és rendszerre vonatkozik']]},
+  
+  {en:'Where did the backup transfer go?',
+    hu:'Hová került a mentési adatátvitel?',
+    answer:'internal-vault',
+    evidence:['E260',
+    'E312'],
+    options:[['internal-vault',
+    'To the internal backup vault, then the job completed successfully',
+    'A belső mentési tárhelyre, majd a feladat sikeresen befejeződött'],
+    ['public-cloud',
+    'To an unapproved public file-sharing service',
+    'Egy nem engedélyezett nyilvános fájlmegosztóra'],
+    ['finance-user',
+    'To the finance employee’s workstation',
+    'A pénzügyi munkatárs munkaállomására'],
+    ['unknown',
+    'The logs do not record a transfer destination',
+    'A napló nem rögzíti az adatátvitel célját']]}
+ ]},
+
+ {id:'phishing',
+  title:{en:'The payroll message',
+    hu:'A bérszámfejtési üzenet'},
+  subtitle:{en:'A suspicious payroll email reached several employees. Trace the interaction and determine what the SOC must contain.',
+    hu:'Egy gyanús bérszámfejtési e-mail több munkatárshoz is eljutott. Kövesd végig az interakciót, és döntsd el, mit kell a SOC-nak megfékeznie.'},
+  brief:{en:'At 11:18 UTC, an employee reports a payroll-themed message asking them to review a shared document. Mail telemetry shows delivery to several people. The SOC has mail, identity, mailbox, and cloud audit logs for the affected period.',
+    hu:'11:18 UTC-kor egy munkatárs bérszámfejtési témájú üzenetet jelent, amely egy megosztott dokumentum megtekintésére kéri. Az e-mail naplója több címzetthez történt kézbesítést mutat. A SOC rendelkezésére állnak az e-mail-, identitás-, postaláda- és felhőnaplók.'},
+  context:{en:'Northbridge Components · Payroll team · No payroll document review was scheduled. Mail gateway identifies sender payroll-review@northbridge-payroll.example as outside the organization.',
+    hu:'Northbridge Components · Bérszámfejtési csoport · Nem volt betervezve bérszámfejtési dokumentum-felülvizsgálat. Az e-mail átjáró a payroll-review@northbridge-payroll.example feladót szervezeten kívüliként azonosítja.'},
+  severity:{en:'HIGH',
+    hu:'MAGAS'},
+  sourceList:'MAIL · IDENTITY · MAILBOX · CLOUD',
+  count:900,
+  start:'2026-11-20T11:00:00Z',
+  step:2,
+  noiseSeed:311,
+  correctDecision:'escalate',
+  dispositionReason:{en:'Escalate as a confirmed phishing-led account compromise. Revoke active sessions, remove the mailbox rule, contact the affected employee, and review the downloaded payroll files and recipients.',
+    hu:'Eszkaláld megerősített adathalászattal induló fiókkompromittálódásként. Vond vissza az aktív munkameneteket, töröld a postaláda-szabályt, keresd meg az érintett munkatársat, és vizsgáld át a letöltött bérfájlokat és címzetteket.'},
+  fixed:{310:'2026-11-20T11:10:20Z | MAIL | MESSAGE_DELIVERED | message=MSG-88 | sender=payroll-review@northbridge-payroll.example | recipients=s.ward,r.chen,m.ali | subject=Payroll document review',
+    337:'2026-11-20T11:11:14Z | MAIL | LINK_CLICK | user=s.ward | message=MSG-88 | device=FIN-LT-044 | url=payroll-review.example/secure',
+    345:'2026-11-20T11:11:30Z | IDENTITY | SIGN_IN_SUCCESS | user=s.ward | ip=203.0.113.48 | device=unregistered | session=S-204 | risk=new_device',
+    352:'2026-11-20T11:11:44Z | MAILBOX | RULE_CREATED | user=s.ward | session=S-204 | rule=Payroll-Archive | forward_to=archive@northbridge-payroll.example | action=forward',
+    366:'2026-11-20T11:12:12Z | CLOUD | FILE_DOWNLOAD | user=s.ward | session=S-204 | resource=Payroll/November | file_count=4 | bytes=7281040',
+    390:'2026-11-20T11:13:00Z | EDR | ALERT | device=FIN-LT-044 | user=s.ward | process=browser.exe | indicator=credential_prompt | severity=medium'},
+  questions:[
+  {en:'Which employees received message MSG-88?',
+    hu:'Mely munkatársak kapták meg az MSG-88 üzenetet?',
+    answer:'three-recipients',
+    evidence:['E310'],
+    options:[['three-recipients',
+    's.ward, r.chen, and m.ali',
+    's.ward, r.chen és m.ali'],
+    ['one-recipient',
+    'Only s.ward',
+    'Csak s.ward'],
+    ['admins',
+    'Three administrator accounts',
+    'Három rendszergazdai fiók'],
+    ['unknown',
+    'The mail log does not list recipients',
+    'Az e-mail naplója nem sorolja fel a címzetteket']]},
+  
+  {en:'Who clicked the link in the message?',
+    hu:'Ki kattintott az üzenetben lévő hivatkozásra?',
+    answer:'s-ward',
+    evidence:['E337'],
+    options:[['s-ward',
+    's.ward on device FIN-LT-044',
+    's.ward a FIN-LT-044 eszközön'],
+    ['r-chen',
+    'r.chen on a mobile device',
+    'r.chen egy mobileszközön'],
+    ['all-three',
+    'All three recipients clicked it',
+    'Mindhárom címzett rákattintott'],
+    ['no-click',
+    'No recipient clicked the link',
+    'Egyik címzett sem kattintott']]},
+  
+  {en:'Which post-click account changes are recorded?',
+    hu:'Milyen fióktevékenységeket rögzítettek a kattintás után?',
+    answer:'login-rule',
+    evidence:['E345',
+    'E352'],
+    options:[['login-rule',
+    'A new-device sign-in followed by a mailbox forwarding rule',
+    'Új eszközről történő belépés, majd postaláda-továbbítási szabály létrehozása'],
+    ['mfa-deny',
+    'An MFA denial followed by a blocked sign-in',
+    'MFA-elutasítás, majd blokkolt bejelentkezés'],
+    ['password-reset',
+    'A password reset with no new sign-in',
+    'Jelszó-visszaállítás új bejelentkezés nélkül'],
+    ['none',
+    'No account activity followed the click',
+    'A kattintás után nem történt fióktevékenység']]},
+  
+  {en:'What sensitive data activity is linked to session S-204?',
+    hu:'Milyen érzékeny adataktivitás kapcsolódik az S-204 munkamenethez?',
+    answer:'four-payroll',
+    evidence:['E366'],
+    options:[['four-payroll',
+    'Four files were downloaded from the November Payroll folder',
+    'Négy fájlt töltöttek le a novemberi bérszámfejtési mappából'],
+    ['all-mail',
+    'The entire mailbox was exported',
+    'A teljes postaládát exportálták'],
+    ['backup',
+    'The scheduled backup copied payroll files',
+    'A tervezett mentés bérszámfejtési fájlokat másolt'],
+    ['none',
+    'No cloud file activity is recorded',
+    'Nem rögzítettek felhőben végzett fájlműveletet']]}
+ ]}
+];
+
+const sourceNames=['IDENTITY',
+'MFA',
+'CLOUD',
+'MAIL',
+'MAILBOX',
+'EDR',
+'BACKUP',
+'CHANGE'];
+
+const accountNames=['mira.d',
+'alex.t',
+'r.chen',
+'m.ali',
+'j.patel',
+'l.wong',
+'s.ward',
+'backup.svc',
+'svc.hr-sync',
+'helpdesk.2'];
+
+const actions=['SIGN_IN_SUCCESS',
+'MFA_APPROVED',
+'TOKEN_REFRESH',
+'FILE_VIEW',
+'FILE_UPDATE',
+'MAIL_DELIVERED',
+'PROCESS_START',
+'AUTH_SUCCESS',
+'AUTH_FAILURE',
+'POLICY_CHECK'];
+
+let lang='en',
+currentCase=caseSpecs[0],
+logs=[],
+selected=new Set(),
+answers={},
+citations={},
+submitted=false,
+decision='',
+started=false,
+startTime=0,
+timerInterval=null,
+team='';
+
+const el=(id)=>document.getElementById(id);
+const tr=(key)=>strings[lang][key];
+const localized=(v)=>typeof v==='string'?v:v[lang];
+
+function seeded(seed){let n=seed;
+  return function(){n=(Math.imul(n,
+    1664525)+1013904223)>>>0;
+    return n/4294967296}}
+function makeLogs(spec){const rand=seeded(spec.noiseSeed),
+  fixed=spec.fixed;
+  const start=Date.parse(spec.start);
+  let rows=[];
+  for(let i=1;
+  i<=spec.count;
+  i++){let stamp=new Date(start+(i-1)*spec.step*1000).toISOString();
+    let line=fixed[i]||null;
+    if(!line){const src=sourceNames[Math.floor(rand()*sourceNames.length)],
+      user=accountNames[Math.floor(rand()*accountNames.length)],
+      act=actions[Math.floor(rand()*actions.length)],
+      host='10.20.'+(1+Math.floor(rand()*8))+'.'+(10+Math.floor(rand()*100)),
+      ip=(rand()<.5?'10.20.':'203.0.113.')+(rand()<.5?Math.floor(rand()*200):Math.floor(rand()*200)),
+      object=['Finance/forecast.xlsx',
+      'Payroll/benefits.csv',
+      'HR/roster.csv',
+      'Engineering/build.log',
+      'Shared/policies.docx'][Math.floor(rand()*5)],
+      session='S-'+(100+Math.floor(rand()*800));
+      line=stamp+' | '+src+' | '+act+' | user='+user+' | ip='+ip+' | host='+host+' | object='+object+' | session='+session+' | result='+(rand()<.93?'success':'denied')}rows.push({id:'E'+String(i).padStart(3,
+      '0'),
+      line:line,
+      key:!!fixed[i],
+      source:line.split(' | ')[1]||'OTHER'})}return rows}
+function renderNav(){el('caseNav').innerHTML=caseSpecs.map((c,
+  i)=>'<button type="button" class="case-button '+(currentCase.id===c.id?'active':'')+'" data-case="'+c.id+'"><span class="case-no">0'+(i+1)+'</span><span><span class="case-name">'+localized(c.title)+'</span><span class="case-level">'+strings[lang].caseLevel[i]+' · '+c.count+' '+tr('records')+'</span></span><span class="case-status" id="status-'+c.id+'"></span></button>').join('');
+  document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',
+  ()=>switchCase(b.dataset.case)))}
+function renderStatic(){document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(n=>n.textContent=tr(n.dataset.i));
+  el('langEn').classList.toggle('active',
+  lang==='en');
+  el('langHu').classList.toggle('active',
+  lang==='hu');
+  el('startShift').textContent=started?(lang==='en'?'Shift active':'Műszak aktív'):tr('begin');
+  el('logSearch').placeholder=lang==='en'?'Search events, IDs, users, IPs…':'Esemény, azonosító, felhasználó, IP…';
+  el('sourceFilter').innerHTML='<option value="">'+tr('filterAll')+'</option>'+Array.from(new Set(logs.map(x=>x.source))).sort().map(s=>'<option>'+s+'</option>').join('');
+  el('copySelected').textContent=tr('copySelected');
+  el('submitCase').textContent=tr('submitCase');
+  el('resetCase').textContent=tr('resetCase');
+  el('teamName').placeholder=tr('teamPlaceholder');
+  el('cancelStart').textContent=tr('cancel');
+  el('confirmStart').textContent=tr('begin');
+  el('handoffText').placeholder=tr('handoffPlaceholder');
+  el('verifyText').placeholder=tr('verifyPlaceholder');
+  renderNav();
+  renderCase();
+  renderQuestions();
+  renderDecision();
+  updateScore();
+  renderLogs();
+  updateTimer()}
+function renderCase(){el('caseTitle').textContent=localized(currentCase.title);
+  el('caseSubtitle').textContent=localized(currentCase.subtitle);
+  el('caseBrief').textContent=localized(currentCase.brief);
+  el('caseContext').textContent=localized(currentCase.context);
+  el('logCount').textContent=currentCase.count+' '+tr('records');
+  document.querySelector('.alert-chip').lastElementChild.textContent=tr('alertOpen');
+  const header=document.querySelector('.mast .alert-chip');
+  header.setAttribute('aria-label',
+  tr('alertLabel')+' '+localized(currentCase.severity));
+  const p=header.querySelector('span:last-child');
+  p.textContent=tr('alertLabel')+' · '+localized(currentCase.severity);
+  el('sourceFilter').innerHTML='<option value="">'+tr('filterAll')+'</option>'+Array.from(new Set(logs.map(x=>x.source))).sort().map(s=>'<option>'+s+'</option>').join('')}
+function renderQuestions(){const host=el('questions');
+  host.innerHTML=currentCase.questions.map((q,
+  i)=>'<div class="question" data-question="'+i+'"><div class="question-title"><span class="q-number">0'+(i+1)+'</span><span>'+localized(q)+'</span></div><div class="options">'+q.options.map(o=>'<label class="option"><input type="radio" name="q'+i+'" value="'+o[0]+'" '+(answers['q'+i]===o[0]?'checked':'')+'><span>'+escapeHtml(o[lang==='en'?1:2]||o[1])+'</span></label>').join('')+'</div><div class="cite-wrap"><label for="cite'+i+'">'+(lang==='en'?'EVENT IDS':'ESEMÉNYAZONOSÍTÓK')+'</label><input class="cite-input" id="cite'+i+'" type="text" placeholder="'+tr('citePlaceholder')+'" value="'+escapeHtml(citations[i]||'')+'" autocomplete="off"><span class="cite-result" id="cite-result-'+i+'"></span></div></div>').join('');
+  host.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',
+  e=>{answers[e.target.name]=e.target.value}));
+  host.querySelectorAll('.cite-input').forEach((input,
+  i)=>input.addEventListener('input',
+  ()=>{citations[i]=input.value}))}
+function renderDecision(){const opts=tr('decisionOptions');
+  const values=['close',
+  'monitor',
+  'escalate'];
+  el('decisionOptions').innerHTML=opts.map((name,
+  i)=>'<button type="button" class="decision-option '+(decision===values[i]?'active':'')+'" data-decision="'+values[i]+'">'+name+'</button>').join('');
+  document.querySelectorAll('[data-decision]').forEach(b=>b.addEventListener('click',
+  ()=>{decision=b.dataset.decision;
+    renderDecision()}))}
+function renderLogs(){const query=el('logSearch').value.trim().toLowerCase(),
+  source=el('sourceFilter').value;
+  const filtered=logs.filter(x=>(!source||x.source===source)&&(!query||(x.id+' '+x.line).toLowerCase().includes(query)));
+  el('shownCount').textContent=tr('logCounter')+' '+filtered.length+' / '+logs.length;
+  el('logRows').innerHTML=filtered.length?filtered.map(x=>'<div class="log-row '+(selected.has(x.id)?'selected ':'')+(x.key?'key':'')+'" role="listitem" data-id="'+x.id+'" tabindex="0"><span class="event-id mono">'+x.id+'</span><span class="log-line mono">'+escapeHtml(x.line).replace(/\| ([A-Z_]+) \|/g,
+  '| <span class="source">$1</span> |').replace(/\| ([A-Z][A-Z_]+) \|/g,
+  '| <span class="action">$1</span> |')+'</span></div>').join(''):'<div class="log-empty">'+tr('noLogs')+'</div>';
+  el('logRows').querySelectorAll('.log-row').forEach(row=>{const toggle=()=>{const id=row.dataset.id;
+      if(selected.has(id))selected.delete(id);
+      else selected.add(id);
+      row.classList.toggle('selected',
+      selected.has(id))};
+    row.addEventListener('click',
+    toggle);
+    row.addEventListener('keydown',
+    e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();
+        toggle()}})})}
+function escapeHtml(s){return s.replace(/[&<>"']/g,
+  c=>({'&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'}[c]))}
+function switchCase(id){const next=caseSpecs.find(c=>c.id===id);
+  if(!next)return;
+  currentCase=next;
+  logs=makeLogs(currentCase);
+  selected.clear();
+  answers={};
+  citations={};
+  decision='';
+  submitted=false;
+  el('logSearch').value='';
+  el('sourceFilter').value='';
+  el('handoffText').value='';
+  el('verifyText').value='';
+  renderCase();
+  renderQuestions();
+  renderDecision();
+  renderNav();
+  renderLogs();
+  el('feedback').classList.remove('show');
+  el('submitCase').disabled=false;
+  el('submitCase').textContent=tr('submitCase');
+  updateScore()}
+function setLang(next){if(lang===next)return;
+  lang=next;
+  renderStatic()}
+function updateScore(){const key='socshift-score-'+currentCase.id;
+  const val=localStorage.getItem(key);
+  el('bestScoreValue').textContent=val===null?'—':val;
+  caseSpecs.forEach(c=>{const s=localStorage.getItem('socshift-score-'+c.id);
+    const node=document.getElementById('status-'+c.id);
+    if(node)node.textContent=s===null?'':s+'%'});
+  const label=el('bestScoreValue').parentElement;
+  label.setAttribute('aria-label',
+  tr('bestScore'))}
+function buildBrief(){return localized(currentCase.title)+'\n'+localized(currentCase.brief)+'\n'+localized(currentCase.context)+'\n'+tr('sourceLabel')+': '+currentCase.sourceList+'\n'+tr('severity')+': '+localized(currentCase.severity)}
+function starterPacket(includeLogs){let text=tr('promptRole')+'\n'+tr('promptTask')+'\n\n'+tr('promptBrief')+':\n'+buildBrief();
+  if(includeLogs)text+='\n\n'+tr('promptLogs')+':\n'+logs.map(x=>x.id+' '+x.line).join('\n');
+  return text}
+async function copyText(text){try{await navigator.clipboard.writeText(text);
+    showToast(tr('copied'))}catch(e){const area=document.createElement('textarea');
+    area.value=text;
+    area.style.position='fixed';
+    area.style.opacity='0';
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand('copy');
+      showToast(tr('copied'))}catch(_){showToast(tr('copyFailed'))}area.remove()}}
+let toastTimeout;
+function showToast(msg){const t=el('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout=setTimeout(()=>t.classList.remove('show'),
+  2200)}
+function idsFromInput(s){return new Set((s.toUpperCase().match(/E\d{3}/g)||[]))}
+function submit(){const handoff=el('handoffText').value.trim();
+  if(handoff.length<25){el('handoffText').focus();
+    showToast(tr('handoffMissing'));
+    return}let answerPoints=0,
+  evidencePoints=0,
+  reviewItems=[];
+  const citationWeight=35/currentCase.questions.length,
+  answerWeight=40/currentCase.questions.length;
+  currentCase.questions.forEach((q,
+  i)=>{const selectedAnswer=answers['q'+i]||'',
+    correct=selectedAnswer===q.answer;
+    let cite=idsFromInput(el('cite'+i).value),
+    found=q.evidence.filter(id=>cite.has(id)),
+    ratio=q.evidence.length?found.length/q.evidence.length:0;
+    if(correct)answerPoints+=answerWeight;
+    evidencePoints+=citationWeight*ratio;
+    let optLabels=q.options.map(o=>({id:o[0],
+      label:o[lang==='en'?1:2]||o[1]}));
+    reviewItems.push({correct,
+      ratio,
+      found,
+      expected:q.evidence,
+      correctText:optLabels.find(o=>o.id===q.answer).label,
+      answerText:(optLabels.find(o=>o.id===selectedAnswer)||{}).label||'—'})});
+  const decisionPoints=decision===currentCase.correctDecision?15:0;
+  const verifyText=el('verifyText').value.trim(),
+  hasEventReference=idsFromInput(verifyText).size>0;
+  const verificationPoints=verifyText.length>=45&&hasEventReference?10:verifyText.length>=25?5:0;
+  let total=Math.round(answerPoints+evidencePoints+decisionPoints+verificationPoints);
+  const storageKey='socshift-score-'+currentCase.id;
+  const best=Number(localStorage.getItem(storageKey)||0);
+  if(total>best)localStorage.setItem(storageKey,
+  String(total));
+  submitted=true;
+  const c=tr('decisionOptions');
+  const decisionLabel={close:c[0],
+    monitor:c[1],
+    escalate:c[2]}[decision]||'—';
+  let reviewHtml=reviewItems.map((r,
+  i)=>'<div class="feedback-item"><b>0'+(i+1)+'.</b> '+(r.correct?'<span style="color:var(--green)">'+tr('right')+'</span>':'<span style="color:var(--amber)">'+tr('review')+'</span>')+' · '+(r.ratio===1?tr('right'):r.ratio>0?tr('partial'):tr('noEvidence'))+' ('+r.found.length+'/'+r.expected.length+' IDs)<div style="color:#849681;margin-top:2px">'+tr('needed')+': '+r.expected.join(', ')+' · '+tr('keyTitle')+': '+escapeHtml(r.correctText)+'</div></div>').join('');
+  let verdict=decision===currentCase.correctDecision?tr('decisionCorrect'):tr('decisionWrong');
+  let verifyLabel=verificationPoints===10?tr('verificationGood'):tr('verificationPartial');
+  el('feedback').innerHTML='<div class="feedback-top"><h3>'+tr('caseSubmitted')+'</h3><span class="feedback-score">'+total+' / 100</span></div><p>'+tr('scoreLabel')+' '+total+' / 100 · '+(team||tr('noTeam'))+' · '+tr('startedLabel')+' '+formatElapsed()+'</p><div class="feedback-list"><div class="feedback-item"><b>'+tr('answerScore')+'</b> '+Math.round(answerPoints)+' / 40</div><div class="feedback-item"><b>'+tr('evidenceScore')+'</b> '+Math.round(evidencePoints)+' / 35</div><div class="feedback-item"><b>'+tr('decisionScore')+'</b> '+decisionPoints+' / 15 · '+escapeHtml(decisionLabel)+' · '+verdict+'</div><div class="feedback-item"><b>'+tr('verificationScore')+'</b> '+verificationPoints+' / 10 · '+verifyLabel+'</div></div><details class="reveal"><summary>'+tr('answerKey')+' · '+tr('keyTitle')+'</summary><p>'+escapeHtml(localized(currentCase.dispositionReason))+'</p><div class="feedback-list">'+reviewHtml+'</div></details>';el('feedback').classList.add('show');el('feedback').scrollIntoView({behavior:'smooth',block:'nearest'});el('submitCase').textContent=lang==='en'?'Submitted':'Beküldve';el('submitCase').disabled=true;updateScore();showToast(tr('caseSaved'))}
+function formatElapsed(){if(!started)return'00:00';const seconds=Math.floor((Date.now()-startTime)/1000);return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+function updateTimer(){el('timer').textContent=formatElapsed()}
+function start(){team=el('teamName').value.trim()||tr('noTeam');started=true;startTime=Date.now();el('startModal').classList.remove('show');el('startShift').textContent=lang==='en'?'Shift active':'Műszak aktív';el('startShift').disabled=true;clearInterval(timerInterval);timerInterval=setInterval(updateTimer,1000);showToast(tr('started'))}
+function reset(){switchCase(currentCase.id);el('submitCase').disabled=false;el('submitCase').textContent=tr('submitCase')}
+el('langEn').addEventListener('click',()=>setLang('en'));el('langHu').addEventListener('click',()=>setLang('hu'));
+el('logSearch').addEventListener('input',renderLogs);el('sourceFilter').addEventListener('change',renderLogs);
+el('copyPrompt').addEventListener('click',()=>copyText(starterPacket(false)));el('copyBrief').addEventListener('click',()=>copyText(buildBrief()));el('copyAll').addEventListener('click',()=>{showToast(tr('fullPacket'));copyText(tr('promptLogs')+':\n'+logs.map(x=>x.id+' '+x.line).join('\n'))});el('copySelected').addEventListener('click',()=>{const rows=logs.filter(x=>selected.has(x.id));copyText(rows.length?rows.map(x=>x.id+' '+x.line).join('\n'):tr('selectedPacket'))});
+el('submitCase').addEventListener('click',submit);el('resetCase').addEventListener('click',reset);el('startShift').addEventListener('click',()=>{if(started)return;el('startModal').classList.add('show');el('teamName').focus()});el('confirmStart').addEventListener('click',start);el('cancelStart').addEventListener('click',()=>el('startModal').classList.remove('show'));el('teamName').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+currentCase=caseSpecs[0];logs=makeLogs(currentCase);renderStatic();if(!localStorage.getItem('socshift-started')){el('startModal').classList.add('show')}else{started=true;team=localStorage.getItem('socshift-team')||'';startTime=Date.now();el('startShift').disabled=true;el('startShift').textContent=lang==='en'?'Shift active':'Műszak aktív';timerInterval=setInterval(updateTimer,1000)}
+el('confirmStart').addEventListener('click',()=>{localStorage.setItem('socshift-started','1');localStorage.setItem('socshift-team',team)});
+</script>
+</body>
+</html>

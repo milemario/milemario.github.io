@@ -111,7 +111,9 @@
     .launch { display: flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--cyan); font-weight: 800; font-size: .88rem; }
 
     .empty { padding: 34px 26px; background: var(--panel-strong); color: var(--muted); }
-    .requirements-link { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 23px 26px; margin: -12px 0 36px; border: 1px solid rgba(109,213,208,.48); border-radius: 20px; background: linear-gradient(120deg, rgba(109,213,208,.13), rgba(11,38,59,.86)); text-decoration: none; }
+    .requirements-link { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 23px 26px; margin: 0 0 18px; border: 1px solid rgba(109,213,208,.48); border-radius: 20px; background: linear-gradient(120deg, rgba(109,213,208,.13), rgba(11,38,59,.86)); text-decoration: none; }
+    .requirements-link[hidden] { display: none; }
+    .course-button:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
     .requirements-link:hover { border-color: var(--cyan); background: var(--panel-strong); }
     .requirements-link strong { display: block; margin-bottom: 7px; font-size: 1.1rem; }
     .requirements-link small { color: var(--muted); line-height: 1.6; }
@@ -151,11 +153,6 @@
       <h1>Choose your course.<br>Start your task.</h1>
       <p class="intro">Select a course to see its interactive exercises, simulations and supporting activities.</p>
 
-      <a class="requirements-link" href="/akinte03-requirements/">
-        <span><strong>ÁKINTE03 · Course requirements &amp; assessment</strong><small>50% class questionnaires + 50% closing test. Attendance, absence make-up and Cyber Anki exam preparation.</small></span>
-        <span class="launch">Read requirements <span aria-hidden="true">→</span></span>
-      </a>
-
       <section aria-labelledby="course-heading">
         <h2 class="step-label" id="course-heading"><span>1</span> Select your course</h2>
         <div class="course-list" id="courses" role="tablist" aria-label="Courses"></div>
@@ -163,12 +160,18 @@
 
       <section class="activity-section" aria-labelledby="activity-heading">
         <h2 class="step-label" id="activity-heading"><span>2</span> Select an activity</h2>
-        <div class="activity-panel">
-          <div class="activity-head">
-            <div><strong id="selected-course">Activities</strong><small id="selected-description"></small></div>
-            <span class="count" id="activity-count"></span>
+        <div id="course-activities" role="tabpanel">
+          <a class="requirements-link" href="/akinte03-requirements/">
+            <span><strong>ÁKINTE03 · Course requirements &amp; assessment</strong><small>50% class questionnaires + 50% closing test. Attendance, absence make-up and Cyber Anki exam preparation.</small></span>
+            <span class="launch">Read requirements <span aria-hidden="true">→</span></span>
+          </a>
+          <div class="activity-panel">
+            <div class="activity-head">
+              <div><strong id="selected-course">Activities</strong><small id="selected-description"></small></div>
+              <span class="count" id="activity-count"></span>
+            </div>
+            <div class="activity-list" id="activities"></div>
           </div>
-          <div class="activity-list" id="activities" role="tabpanel"></div>
         </div>
       </section>
     </main>
@@ -263,6 +266,28 @@
             tags: ["ISO/IEC 27001","Audit practice","Report tool"]
           }
         ]
+      },
+      {
+        id: "ai-and-cybersecurity",
+        code: "KVTIS1198",
+        name: "AI and Cybersecurity",
+        description: "Investigate AI security risks and use chatbots to analyze incident evidence.",
+        activities: [
+          {
+            name: "Context Lab",
+            description: "Compare a campus assistant’s reply with the official record, then test which safeguard keeps the answer accurate.",
+            href: "/context-lab/",
+            icon: "▤",
+            tags: ["AI security", "Safeguards", "Simulation"]
+          },
+          {
+            name: "SOC Shift",
+            description: "Give a chatbot a set of fictional security logs, check its claims against the evidence, and answer the incident questions.",
+            href: "/soc-shift/",
+            icon: "⌕",
+            tags: ["Log analysis", "Incident response", "AI-assisted"]
+          }
+        ]
       }
     ];
 
@@ -275,8 +300,12 @@
     function renderCourse(courseId) {
       const course = courses.find(item => item.id === courseId) || courses[0];
       document.querySelectorAll(".course-button").forEach(button => {
-        button.setAttribute("aria-selected", String(button.dataset.course === course.id));
+        const selected = button.dataset.course === course.id;
+        button.setAttribute("aria-selected", String(selected));
+        button.tabIndex = selected ? 0 : -1;
       });
+      document.querySelector("#course-activities").setAttribute("aria-labelledby", "tab-" + course.id);
+      document.querySelector(".requirements-link").hidden = course.id !== "general-security-concepts";
       selectedCourseEl.textContent = course.name;
       selectedDescriptionEl.textContent = course.description;
       activityCountEl.textContent = `${course.activities.length} ${course.activities.length === 1 ? "activity" : "activities"}`;
@@ -296,19 +325,43 @@
     }
 
     coursesEl.innerHTML = courses.map((course, index) => `
-      <button class="course-button" type="button" role="tab" data-course="${course.id}" aria-selected="${index === 0}">
+      <button class="course-button" type="button" role="tab" aria-controls="course-activities" id="tab-${course.id}" data-course="${course.id}" aria-selected="${index === 0}">
         <span class="course-code">${course.code}</span>
         <h2>${course.name}</h2>
         <p>${course.description}</p>
       </button>`).join("");
 
+    function selectCourse(id) {
+      if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+      renderCourse(id);
+    }
+
     coursesEl.addEventListener("click", event => {
       const button = event.target.closest(".course-button");
-      if (button) renderCourse(button.dataset.course);
+      if (button) selectCourse(button.dataset.course);
     });
 
-    renderCourse(courses[0].id);
+    coursesEl.addEventListener("keydown", event => {
+      const tabs = [...coursesEl.children];
+      const index = tabs.indexOf(event.target);
+      if (index < 0) return;
+      const destination = {
+        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      }[event.key];
+      if (destination === undefined) return;
+      event.preventDefault();
+      tabs[destination].focus();
+      selectCourse(tabs[destination].dataset.course);
+    });
+
+    function renderFromLocation() {
+      renderCourse(location.hash.slice(1));
+    }
+    window.addEventListener("hashchange", renderFromLocation);
+    renderFromLocation();
   </script>
 </body>
 </html>
-
