@@ -1,1828 +1,3094 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a111c">
-<title>SOC Shift | Investigation Simulator</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a1119" />
+    <title>SOC Shift · Incident desk</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --base: #090f16;
+        --bg: #101923;
+        --raised: #16222f;
+        --line: #273646;
+        --text: #edf4fa;
+        --sub: #adc0d0;
+        --muted: #91a7bc;
+        --lime: #bef879;
+        --green: #182f25;
+        --cyan: #80d2fb;
+        --yellow: #ffcc82;
+        --red: #ff978c;
+        --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--base);
+        color: var(--text);
+        font:
+          14px/1.48 'Inter',
+          'Segoe UI',
+          system-ui,
+          sans-serif;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button,
+      input,
+      textarea,
+      select,
+      .field {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--raised);
+        padding: 9px 13px;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        line-height: 1.3;
+        font-size: 13px;
+        font-weight: 600;
+        transition:
+          background 0.12s,
+          border-color 0.12s;
+      }
+      button:hover:not(:disabled),
+      select:hover {
+        background: #203244;
+        border-color: #516b81;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--cyan);
+        outline-offset: 2px;
+      }
+      .primary,
+      .primary:hover:not(:disabled) {
+        background: var(--lime);
+        color: #15240c;
+        border-color: transparent;
+        font-weight: 750;
+      }
+      .primary:hover:not(:disabled) {
+        background: #d6ff9e;
+      }
+      .quiet,
+      .bare {
+        background: none;
+        border-color: transparent;
+        color: var(--sub);
+      }
+      .bare {
+        padding: 4px;
+      }
+      .active,
+      .active:hover:not(:disabled) {
+        color: var(--lime);
+        background: var(--green);
+        border-color: #507746;
+      }
+      .danger {
+        color: var(--red);
+      }
+      .icon {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        vertical-align: middle;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(24px, 2.4vw, 36px);
+        letter-spacing: -0.043em;
+        font-weight: 690;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.025em;
+        line-height: 1.32;
+      }
+      h3 {
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      small,
+      .small {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .mono,
+      time,
+      code {
+        font-family: var(--mono);
+      }
+      code {
+        color: var(--cyan);
+        overflow-wrap: anywhere;
+      }
+      .sub {
+        color: var(--sub);
+      }
+      .dim {
+        color: var(--muted);
+      }
+      .lime {
+        color: var(--lime);
+      }
+      .amber {
+        color: var(--yellow);
+      }
+      .kicker {
+        font: 600 11px/1.5 var(--mono);
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .flex,
+      .spread,
+      .stack {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      .wrap {
+        flex-wrap: wrap;
+      }
+      .stack {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 13px;
+      }
+      .full {
+        width: 100%;
+      }
+      .grow {
+        flex: 1;
+      }
+      .shell {
+        width: min(1560px, 96.5%);
+        margin: auto;
+      }
+      header {
+        background: #0d151e;
+        border-bottom: 1px solid var(--line);
+      }
+      header .shell {
+        min-height: 66px;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        padding: 10px 0;
+      }
+      .brand {
+        font-size: 20px;
+        letter-spacing: -0.055em;
+        font-weight: 850;
+        white-space: nowrap;
+        gap: 10px;
+      }
+      .logo {
+        width: 32px;
+        height: 32px;
+      }
+      #choose {
+        margin-left: 10px;
+        max-width: 330px;
+      }
+      #tools {
+        margin-left: auto;
+      }
+      .seg {
+        background: #0a121b;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: flex;
+        padding: 3px;
+      }
+      .seg button {
+        font: 600 12px var(--mono);
+        padding: 6px 9px;
+        border-radius: 5px;
+        border: none;
+      }
+      .seg [aria-pressed='true'] {
+        color: var(--lime);
+        background: #243827;
+      }
+      #brief {
+        isolation: isolate;
+        position: relative;
+        overflow: hidden;
+        padding: 22px 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      #brief .info {
+        max-width: 1000px;
+        display: grid;
+        gap: 8px;
+      }
+      #brief p {
+        color: #c1d0dd;
+        max-width: 108ch;
+      }
+      #brief .context {
+        color: var(--sub);
+        font-size: 13px;
+      }
+      .severity,
+      .tag {
+        font: 600 11px var(--mono);
+        letter-spacing: 0.04em;
+        border-radius: 5px;
+        padding: 4px 7px;
+        background: #282719;
+        color: var(--yellow);
+      }
+      .severity.high {
+        color: var(--red);
+        background: #362125;
+      }
+      .tag {
+        color: var(--cyan);
+        background: #122c40;
+      }
+      #scope {
+        position: absolute;
+        z-index: -1;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 260px;
+        pointer-events: none;
+      }
+      #clock {
+        display: grid;
+        gap: 6px;
+        text-align: right;
+        justify-items: end;
+        min-width: 158px;
+      }
+      #clock time {
+        font-size: 24px;
+        letter-spacing: 0.025em;
+      }
+      #clock button {
+        background: #101b25e6;
+      }
+      .desk {
+        display: grid;
+        grid-template-columns: minmax(0, 1.67fr) minmax(382px, 1fr);
+        align-items: start;
+        gap: 16px;
+      }
+      .panel,
+      dialog {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        min-width: 0;
+        box-shadow: 0 6px 24px #0001;
+      }
+      .panel {
+        overflow: hidden;
+      }
+      .section {
+        padding: 16px 18px;
+      }
+      .divider {
+        border-top: 1px solid var(--line);
+      }
+      .bar {
+        padding: 15px 17px 12px;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 8px;
+        padding: 0 16px 11px;
+      }
+      .filters input,
+      .filters select,
+      textarea,
+      input {
+        background: #0a121c;
+      }
+      .filters input {
+        width: 100%;
+        padding-left: 34px;
+      }
+      .search {
+        position: relative;
+      }
+      .search input {
+        margin-top: 0;
+      }
+      .search .icon {
+        position: absolute;
+        top: 12px;
+        left: 11px;
+        color: var(--muted);
+      }
+      .range {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 16px 10px;
+        color: var(--muted);
+        font: 11px var(--mono);
+      }
+      #hist {
+        flex: 1;
+        display: flex;
+        align-items: end;
+        gap: 2px;
+        height: 31px;
+      }
+      #hist button {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        align-items: end;
+        border-radius: 2px;
+      }
+      #hist i {
+        display: block;
+        width: 100%;
+        border-radius: 2px 2px 0 0;
+        background: #46738a;
+        min-height: 2px;
+      }
+      #hist .on i,
+      #hist button:hover i {
+        background: var(--lime);
+      }
+      #hist .off i {
+        background: #243846;
+      }
+      #count {
+        min-height: 34px;
+        padding: 5px 16px;
+        background: #14202c;
+        font-size: 12px;
+        color: var(--sub);
+      }
+      #events {
+        height: clamp(330px, calc(100dvh - 505px), 780px);
+        overflow-y: auto;
+        scrollbar-color: #425667 #0c151f;
+        scrollbar-width: thin;
+      }
+      .event {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 13px 10px 16px;
+        border-bottom: 1px solid var(--line);
+        box-shadow: inset 3px 0 transparent;
+      }
+      .event:hover {
+        background: #14212d;
+      }
+      .event.pinned {
+        background: #122624;
+      }
+      .event.used {
+        box-shadow: inset 3px 0 var(--lime);
+        background: #172b24;
+      }
+      .meta {
+        display: flex;
+        gap: 7px 11px;
+        align-items: center;
+        flex-wrap: wrap;
+        font: 12px var(--mono);
+      }
+      .meta strong {
+        font-weight: 650;
+        font-size: 13px;
+      }
+      .meta time {
+        color: var(--sub);
+      }
+      .meta .id {
+        color: var(--lime);
+        font-weight: bold;
+      }
+      .source {
+        font: 600 11px var(--mono);
+        letter-spacing: 0.025em;
+        border-radius: 4px;
+        background: #173043;
+        padding: 3px 6px;
+        color: #8cd6ff;
+      }
+      .MFA,
+      .MAILBOX,
+      .GATEWAY {
+        background: #2c2240;
+        color: #d4b0fe;
+      }
+      .CLOUD,
+      .BACKUP,
+      .EXPORT {
+        background: #153633;
+        color: #81dccc;
+      }
+      .CHANGE,
+      .EDR {
+        background: #392c1f;
+        color: #ffca88;
+      }
+      .data {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px 12px;
+        line-height: 1.4;
+        margin-top: 6px;
+      }
+      .data button {
+        border: 0;
+        padding: 0;
+        border-radius: 0;
+        color: #c5d6e5;
+        background: none;
+        display: inline;
+        font: 12px/1.45 var(--mono);
+        overflow-wrap: anywhere;
+        text-align: left;
+      }
+      .data button span {
+        color: var(--muted);
+      }
+      .data button:hover:not(:disabled) {
+        color: var(--cyan);
+        text-decoration: underline;
+        background: none;
+      }
+      mark {
+        background: #584728;
+        color: #ffe295;
+        border-radius: 2px;
+      }
+      .event .actions {
+        gap: 4px;
+      }
+      .tiny {
+        font-size: 12px;
+        padding: 7px 9px;
+      }
+      .paginate {
+        min-height: 48px;
+        padding: 6px 13px;
+        color: var(--sub);
+        font-size: 12px;
+      }
+      .stepper {
+        display: flex;
+        gap: 6px;
+        padding: 0 17px 15px;
+      }
+      .stepper button {
+        position: relative;
+        padding: 8px 0;
+        flex: 1;
+      }
+      .stepper .done {
+        color: var(--lime);
+      }
+      .stepper [aria-current='step'] {
+        background: var(--lime);
+        color: #11200d;
+        border-color: var(--lime);
+      }
+      #work h2 {
+        font-size: 19px;
+      }
+      .choice {
+        background: #131e2a;
+        padding: 10px 11px;
+        text-align: left;
+        justify-content: flex-start;
+        line-height: 1.42;
+        gap: 11px;
+        font-size: 14px;
+        font-weight: 450;
+      }
+      .letter {
+        font: 12px var(--mono);
+        border: 1px solid #3b5063;
+        display: grid;
+        place-items: center;
+        min-width: 24px;
+        height: 24px;
+        border-radius: 5px;
+        color: var(--sub);
+      }
+      .choice.active .letter {
+        background: var(--lime);
+        color: var(--base);
+        border-color: transparent;
+      }
+      .options {
+        gap: 7px;
+      }
+      .proofs {
+        padding: 12px;
+        border: 1px dashed #425568;
+        border-radius: 9px;
+        background: #0d1620;
+      }
+      .proofs .flex {
+        gap: 6px;
+      }
+      .proofs p {
+        padding-top: 6px;
+      }
+      .note {
+        padding: 12px 14px;
+        border: 1px solid #2b4759;
+        background: #112433;
+        border-radius: 9px;
+        color: #c3e3f4;
+        font-size: 13px;
+      }
+      details summary {
+        cursor: pointer;
+        color: var(--cyan);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      details[open] summary {
+        margin-bottom: 7px;
+      }
+      label {
+        font-weight: 600;
+        display: block;
+        font-size: 13px;
+      }
+      label input,
+      textarea {
+        width: 100%;
+        display: block;
+        margin-top: 5px;
+        font-weight: 400;
+        resize: vertical;
+        font-size: 14px;
+      }
+      textarea {
+        min-height: 68px;
+      }
+      footer {
+        padding: 14px 0 22px;
+      }
+      dialog {
+        color: inherit;
+        width: min(620px, 96vw);
+        padding: 0;
+        max-height: 90dvh;
+        overflow: auto;
+        box-shadow: 0 30px 90px #0008;
+      }
+      dialog::backdrop {
+        background: #030911ce;
+        backdrop-filter: blur(4px);
+      }
+      dialog .bar {
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+        z-index: 2;
+      }
+      dialog .section {
+        padding: 20px;
+        gap: 16px;
+      }
+      .case {
+        justify-content: flex-start;
+        text-align: left;
+        font-size: 15px;
+        padding: 16px;
+      }
+      .case strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .case .num {
+        font: 20px var(--mono);
+        color: var(--muted);
+        margin-right: 8px;
+      }
+      #toast {
+        pointer-events: none;
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        padding: 12px 20px;
+        border-radius: 9px;
+        background: var(--lime);
+        color: #142010;
+        box-shadow: 0 5px 20px #0007;
+        font-weight: 600;
+        z-index: 4;
+      }
+      #toast:empty {
+        display: none;
+      }
+      #report {
+        padding: 24px;
+        overflow-wrap: anywhere;
+      }
+      .score {
+        font-size: 44px;
+        font-weight: 680;
+        letter-spacing: -0.045em;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .metrics > div,
+      .review {
+        padding: 15px;
+        background: #0d1620;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .metrics strong {
+        font-size: 22px;
+        display: block;
+      }
+      .review {
+        gap: 7px;
+        break-inside: avoid;
+      }
+      .review p {
+        white-space: pre-wrap;
+      }
+      .track {
+        background: #233341;
+        border-radius: 12px;
+        overflow: hidden;
+        height: 5px;
+        margin-top: 8px;
+      }
+      .track i {
+        height: 100%;
+        display: block;
+        background: var(--lime);
+      }
+      #mobile,
+      .mobile {
+        display: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 1051px) {
+        #stream {
+          position: sticky;
+          top: 12px;
+        }
+      }
+      @media (max-width: 1150px) {
+        #scope {
+          opacity: 0.36;
+        }
+        #brief .info {
+          max-width: 78%;
+        }
+        header .shell {
+          gap: 9px;
+        }
+        #choose {
+          margin-left: 0;
+        }
+        .desk {
+          grid-template-columns: minmax(0, 1.4fr) minmax(365px, 1fr);
+          gap: 12px;
+        }
+        .event .actions {
+          flex-direction: column;
+        }
+      }
+      @media (max-width: 950px) {
+        .desk {
+          display: block;
+        }
+        #scope {
+          display: none;
+        }
+        #brief .info {
+          max-width: none;
+        }
+        #clock {
+          min-width: 102px;
+        }
+        .desktop {
+          display: none;
+        }
+        .mobile {
+          display: inline-flex;
+        }
+        header .shell {
+          flex-wrap: wrap;
+        }
+        #mobile {
+          display: flex;
+          position: sticky;
+          top: 0;
+          background: var(--base);
+          z-index: 3;
+          padding: 8px 0;
+        }
+        #mobile button {
+          flex: 1;
+        }
+        #events {
+          height: clamp(260px, calc(100dvh - 310px), 680px);
+        }
+        .desk[data-view='file'] #stream,
+        .desk[data-view='logs'] #casefile {
+          display: none;
+        }
+        #tools {
+          gap: 4px;
+        }
+        .shell {
+          width: 94%;
+        }
+        #brief {
+          padding: 15px 0 7px;
+          gap: 10px;
+        }
+        .event .actions {
+          flex-direction: row;
+        }
+      }
+      @media (max-width: 640px) {
+        .brand {
+          font-size: 17px;
+          gap: 6px;
+        }
+        .logo {
+          width: 25px;
+          height: 25px;
+        }
+        header .shell {
+          gap: 6px;
+        }
+        #choose {
+          order: 3;
+          max-width: none;
+          width: 100%;
+          justify-content: space-between;
+        }
+        #tools button {
+          padding: 6px;
+        }
+        #brief {
+          display: block;
+        }
+        #brief p {
+          font-size: 13px;
+        }
+        #clock {
+          display: flex;
+          align-items: center;
+          margin-top: 9px;
+        }
+        #clock time {
+          font-size: 15px;
+        }
+        #clock .kicker {
+          display: none;
+        }
+        .section,
+        .bar,
+        #report {
+          padding: 13px;
+        }
+        .stepper {
+          padding: 0 12px 12px;
+        }
+        .event {
+          padding: 11px 9px;
+          display: block;
+        }
+        .event .actions {
+          justify-content: flex-end;
+          margin-top: 6px;
+        }
+        .meta {
+          gap: 6px;
+          overflow-wrap: anywhere;
+        }
+        .filters {
+          padding: 0 10px 10px;
+          grid-template-columns: 1fr auto;
+        }
+        .search {
+          grid-column: 1/-1;
+        }
+        select,
+        input,
+        textarea,
+        label input {
+          font-size: 16px;
+        }
+        .range {
+          padding: 0 10px 8px;
+          gap: 6px;
+        }
+        #hist {
+          gap: 1px;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        .tiny {
+          min-height: 35px;
+        }
+        .paginate {
+          padding: 6px 9px;
+        }
+        #events {
+          height: clamp(230px, calc(100dvh - 340px), 600px);
+        }
+        #count {
+          padding: 5px 10px;
+        }
+        .bar h2 {
+          font-size: 16px;
+        }
+        .bar {
+          flex-wrap: wrap;
+        }
+        footer {
+          flex-direction: column;
+          align-items: start !important;
+        }
+      }
+      @media print {
+        :root {
+          color-scheme: light;
+          --text: black;
+          --sub: #222;
+          --muted: #444;
+          --lime: #174819;
+          --cyan: #124262;
+          --yellow: #7f3b00;
+          --line: #ccc;
+        }
+        header,
+        footer,
+        #clock,
+        #scope,
+        #mobile,
+        button,
+        .noprint,
+        #toast,
+        .track {
+          display: none !important;
+        }
+        * {
+          box-shadow: none !important;
+          background: white !important;
+        }
+        body {
+          font-size: 11pt;
+        }
+        #report {
+          padding: 0;
+          border: none;
+        }
+        .shell {
+          width: 100%;
+        }
+        #brief .info {
+          max-width: none;
+        }
+        #brief p,
+        .note {
+          color: #222;
+        }
+        .metrics {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .score {
+          font-size: 26px;
+        }
+        .source,
+        .severity,
+        .tag {
+          color: #333 !important;
+        }
+      }
 
-:root {
-  --bg:#0a111c;
-  --panel:#101b29;
-  --panel-2:#142232;
-  --line:#263649;
-  --muted:#91a1b3;
-  --text:#edf4f7;
-  --green:#b7f36b;
-  --green-d:#1d3420;
-  --amber:#ffca74;
-  --red:#ff7777;
-  --blue:#83c7ff;
-  --shadow:0 18px 48px #03081166
-}
+      @media (max-height: 820px) and (min-width: 951px) {
+        #brief {
+          padding: 14px 0;
+        }
+        .section {
+          padding: 12px 15px;
+        }
+        .stack {
+          gap: 9px;
+        }
+        .choice {
+          padding: 7px 10px;
+        }
+        .bar {
+          padding: 10px 15px;
+        }
+        .stepper {
+          padding-bottom: 10px;
+        }
+        .proofs {
+          padding: 9px;
+        }
+        #events {
+          height: max(295px, calc(100dvh - 475px));
+        }
+      }
+      @media (min-width: 951px) {
+        #stream {
+          position: sticky;
+          top: 10px;
+        }
+      }
+      @media (max-width: 950px) {
+        #mobilePrompt {
+          padding: 9px 13px;
+          background: #172b24;
+          color: var(--lime);
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 420px) {
+        .stepper {
+          gap: 4px;
+          padding-inline: 8px;
+        }
+        .stepper button {
+          font-size: 11px;
+          gap: 2px;
+        }
+        .stepper .icon {
+          width: 12px;
+        }
+        .kicker {
+          letter-spacing: 0.04em;
+        }
+        .severity {
+          font-size: 10px;
+        }
+        .case {
+          padding: 10px;
+        }
+        .case .num {
+          margin: 0;
+        }
+        .tag {
+          font-size: 10px;
+        }
+      }
+      @media (min-width: 951px) {
+        #mobilePrompt {
+          display: none;
+        }
+      }
+      @media print {
+        .metrics > div {
+          padding: 7px;
+        }
+        #report {
+          overflow: visible;
+        }
+      }
 
-* {
-  box-sizing:border-box
-}
-body {
-  margin:0;
-  background:radial-gradient(ellipse at 78% -8%,#1a2a38 0,transparent 36%),var(--bg);
-  color:var(--text);
-  font:14px/1.5 'DM Sans',system-ui,sans-serif;
-  min-height:100vh
-}
-button,input,textarea,select {
-  font:inherit
-}
-button {
-  cursor:pointer
-}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {
-  outline:2px solid var(--green);
-  outline-offset:2px
-}
-::selection {
-  background:#b7f36b55;
-  color:#fff
-}
-.mono {
-  font-family:'DM Mono',ui-monospace,monospace
-}
-.app {
-  min-height:100vh;
-  display:grid;
-  grid-template-columns:250px minmax(0,1fr)
-}
-.side {
-  background:#0d1723;
-  border-right:1px solid #1d2b3a;
-  padding:25px 15px 18px;
-  display:flex;
-  flex-direction:column;
-  gap:26px
-}
-.brand {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  padding:0 9px
-}
-.brand-mark {
-  width:35px;
-  height:35px;
-  border-radius:11px;
-  background:var(--green);
-  color:#182414;
-  display:grid;
-  place-items:center;
-  font-size:20px;
-  font-weight:800;
-  box-shadow:0 0 24px #b7f36b22
-}
-.brand-name {
-  font-size:16px;
-  font-weight:800;
-  letter-spacing:.11em
-}
-.brand-sub {
-  font-size:10px;
-  color:var(--muted);
-  letter-spacing:.12em;
-  text-transform:uppercase
-}
-.nav-label {
-  color:#708195;
-  text-transform:uppercase;
-  font-size:10px;
-  letter-spacing:.14em;
-  font-weight:700;
-  padding:0 10px 7px
-}
-.case-nav {
-  display:grid;
-  gap:7px
-}
-.case-button {
-  width:100%;
-  text-align:left;
-  border:1px solid transparent;
-  border-radius:12px;
-  background:transparent;
-  color:var(--muted);
-  padding:11px 10px;
-  display:grid;
-  grid-template-columns:28px 1fr auto;
-  gap:9px;
-  align-items:center;
-  transition:.18s
-}
-.case-button:hover {
-  background:#142232;
-  color:var(--text)
-}
-.case-button.active {
-  border-color:#446031;
-  background:linear-gradient(115deg,#1b2c20,#142232 78%);
-  color:var(--text)
-}
-.case-no {
-  width:27px;
-  height:27px;
-  border-radius:8px;
-  background:#1c2a38;
-  display:grid;
-  place-items:center;
-  color:#a7b8c8;
-  font-size:10px;
-  font-weight:700
-}
-.case-button.active .case-no {
-  background:var(--green);
-  color:#1a2913
-}
-.case-name {
-  font-size:12px;
-  font-weight:700;
-  line-height:1.25
-}
-.case-level {
-  font-size:10px;
-  color:#718195;
-  margin-top:3px
-}
-.case-status {
-  font-size:10px;
-  color:var(--green)
-}
-.side-bottom {
-  margin-top:auto;
-  border:1px solid #223346;
-  border-radius:13px;
-  background:#111e2d;
-  padding:13px
-}
-.side-bottom strong {
-  display:block;
-  font-size:11px;
-  margin-bottom:4px
-}
-.side-bottom p {
-  margin:0;
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.5
-}
-.side-bottom .pill {
-  margin-top:10px
-}
-.main {
-  min-width:0;
-  padding:24px clamp(16px,3.2vw,48px) 46px;
-  max-width:1600px;
-  width:100%;
-  margin:0 auto
-}
-.topbar {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:16px;
-  margin-bottom:24px
-}
-.eyebrow {
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:.14em;
-  color:var(--muted);
-  font-weight:700;
-  display:flex;
-  align-items:center;
-  gap:8px
-}
-.live-dot {
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:var(--green);
-  box-shadow:0 0 13px var(--green)
-}
-.top-actions {
-  display:flex;
-  gap:9px;
-  align-items:center
-}
-.language {
-  display:inline-flex;
-  padding:3px;
-  border:1px solid var(--line);
-  border-radius:10px;
-  background:#111c29
-}
-.language button {
-  border:0;
-  border-radius:7px;
-  background:transparent;
-  color:var(--muted);
-  font-size:11px;
-  font-weight:700;
-  padding:6px 9px
-}
-.language button.active {
-  background:#273847;
-  color:var(--text)
-}
-.quiet-button,.primary-button,.secondary-button,.copy-button,.outline-button {
-  border-radius:9px;
-  border:1px solid var(--line);
-  color:var(--text);
-  background:#152232;
-  padding:9px 12px;
-  font-size:12px;
-  font-weight:700;
-  transition:.18s
-}
-.quiet-button:hover,.secondary-button:hover,.copy-button:hover,.outline-button:hover {
-  border-color:#5a7387;
-  background:#1b2b3c
-}
-.primary-button {
-  background:var(--green);
-  color:#15220e;
-  border-color:var(--green);
-  font-weight:800
-}
-.primary-button:hover {
-  background:#c9ff85;
-  transform:translateY(-1px)
-}
-.primary-button:disabled {
-  opacity:.55;
-  cursor:default;
-  transform:none
-}
-.outline-button {
-  background:transparent
-}
-.timer {
-  display:flex;
-  align-items:center;
-  gap:7px;
-  color:var(--muted);
-  font-size:11px
-}
-.timer b {
-  color:var(--text);
-  font-size:12px;
-  font-weight:500
-}
-.mast {
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:22px;
-  margin-bottom:17px
-}
-.mast h1 {
-  font-size:clamp(26px,3vw,38px);
-  letter-spacing:-.045em;
-  line-height:1.05;
-  margin:8px 0 8px
-}
-.mast p {
-  margin:0;
-  color:var(--muted);
-  max-width:680px
-}
-.alert-chip {
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  background:#3b2818;
-  border:1px solid #70502d;
-  color:var(--amber);
-  border-radius:999px;
-  padding:6px 10px;
-  font-weight:700;
-  font-size:10px;
-  letter-spacing:.055em;
-  text-transform:uppercase
-}
-.score-card {
-  min-width:127px;
-  text-align:right;
-  padding-top:4px
-}
-.score-label {
-  font-size:10px;
-  color:var(--muted);
-  text-transform:uppercase;
-  letter-spacing:.12em
-}
-.score-value {
-  font-size:25px;
-  font-weight:800;
-  letter-spacing:-.04em
-}
-.score-value small {
-  font-size:12px;
-  color:var(--muted);
-  font-weight:600
-}
-.brief-grid {
-  display:grid;
-  grid-template-columns:1.5fr 1fr;
-  gap:12px;
-  margin-bottom:13px
-}
-.card {
-  border:1px solid var(--line);
-  background:linear-gradient(140deg,#132130,#101a27);
-  border-radius:14px;
-  box-shadow:var(--shadow)
-}
-.brief-card {
-  padding:16px 18px
-}
-.section-kicker {
-  font-size:10px;
-  text-transform:uppercase;
-  letter-spacing:.13em;
-  color:#8295a7;
-  font-weight:700;
-  display:flex;
-  align-items:center;
-  gap:8px
-}
-.section-icon {
-  width:23px;
-  height:23px;
-  border-radius:7px;
-  background:#243448;
-  color:var(--green);
-  display:grid;
-  place-items:center;
-  font-size:12px
-}
-.brief-card h2 {
-  font-size:14px;
-  margin:12px 0 6px
-}
-.brief-card p {
-  font-size:12px;
-  color:#bdc9d4;
-  margin:0
-}
-.brief-card .context-line {
-  margin-top:10px;
-  border-top:1px solid #253546;
-  padding-top:9px;
-  color:#8496a7
-}
-.context-line strong {
-  color:#c9d6df
-}
-.ai-card {
-  padding:16px 17px;
-  display:flex;
-  flex-direction:column;
-  gap:9px
-}
-.ai-card p {
-  font-size:11px;
-  color:var(--muted);
-  margin:0
-}
-.ai-card-actions {
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
-  margin-top:auto
-}
-.copy-button {
-  padding:8px 10px
-}
-.copy-button.primary {
-  border-color:#466b32;
-  background:#203322;
-  color:var(--green)
-}
-.copy-button .copy-icon {
-  margin-right:5px
-}
-.workspace {
-  display:grid;
-  grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);
-  gap:13px;
-  align-items:start
-}
-.log-card {
-  overflow:hidden
-}
-.card-head {
-  padding:14px 15px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px
-}
-.card-head-left {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-width:0
-}
-.card-head h2 {
-  font-size:13px;
-  margin:0
-}
-.subhead {
-  font-size:10px;
-  color:var(--muted);
-  margin-top:2px
-}
-.log-count {
-  border:1px solid var(--line);
-  border-radius:7px;
-  padding:4px 7px;
-  color:#a9bac9;
-  font-size:10px;
-  white-space:nowrap
-}
-.log-tools {
-  padding:11px 14px;
-  display:flex;
-  gap:7px;
-  align-items:center;
-  border-bottom:1px solid #1c2b3a;
-  flex-wrap:wrap
-}
-.search-wrap {
-  position:relative;
-  flex:1;
-  min-width:135px
-}
-.search-wrap span {
-  position:absolute;
-  left:10px;
-  top:8px;
-  color:#708399;
-  font-size:12px
-}
-.search-input,.source-select {
-  height:31px;
-  border:1px solid #2a3a4c;
-  border-radius:8px;
-  background:#0e1925;
-  color:var(--text);
-  font-size:11px
-}
-.search-input {
-  width:100%;
-  padding:0 10px 0 29px
-}
-.source-select {
-  padding:0 8px;
-  min-width:99px
-}
-.log-tools .copy-button {
-  padding:7px 9px;
-  font-size:10px
-}
-.log-scroll {
-  height:343px;
-  overflow:auto;
-  background:#0c1520;
-  padding:7px 0;
-  scrollbar-color:#37495b #0c1520;
-  scrollbar-width:thin
-}
-.log-row {
-  min-height:27px;
-  padding:5px 11px;
-  display:grid;
-  grid-template-columns:52px 1fr;
-  gap:9px;
-  align-items:start;
-  color:#b8c5d1;
-  font-size:10px;
-  line-height:1.55;
-  border-left:2px solid transparent;
-  cursor:pointer
-}
-.log-row:hover {
-  background:#142333
-}
-.log-row.selected {
-  background:#1b2c3b;
-  border-left-color:var(--green)
-}
-.event-id {
-  color:#71879b;
-  user-select:none
-}
-.log-row.key .event-id {
-  color:var(--amber)
-}
-.log-line {
-  overflow-wrap:anywhere
-}
-.log-line .source {
-  color:#86b9db
-}
-.log-line .action {
-  color:#c2e69d
-}
-.log-empty {
-  padding:32px 15px;
-  text-align:center;
-  color:var(--muted);
-  font-size:12px
-}
-.log-foot {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  padding:9px 14px;
-  color:#8495a5;
-  font-size:10px;
-  border-top:1px solid var(--line)
-}
-.investigation {
-  padding:0 0 15px;
-  overflow:hidden
-}
-.investigation-head {
-  padding:14px 15px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px
-}
-.investigation-head h2 {
-  font-size:13px;
-  margin:0
-}
-.points-tag {
-  font-size:10px;
-  color:var(--green);
-  font-weight:700
-}
-.questions {
-  padding:0 15px
-}
-.question {
-  padding:14px 0 12px;
-  border-bottom:1px solid #253444
-}
-.question:last-child {
-  border-bottom:0
-}
-.question-title {
-  display:flex;
-  gap:8px;
-  align-items:flex-start;
-  font-weight:700;
-  font-size:11px;
-  line-height:1.5;
-  margin-bottom:9px
-}
-.q-number {
-  width:20px;
-  height:20px;
-  border:1px solid #324658;
-  border-radius:6px;
-  display:grid;
-  place-items:center;
-  color:#a9bbcb;
-  font-size:9px;
-  flex:0 0 auto
-}
-.options {
-  display:grid;
-  gap:5px
-}
-.option {
-  display:flex;
-  gap:8px;
-  align-items:flex-start;
-  padding:7px 8px;
-  border:1px solid #263748;
-  border-radius:8px;
-  background:#0f1a26;
-  color:#c2cdd7;
-  font-size:10px;
-  cursor:pointer;
-  transition:.15s
-}
-.option:hover {
-  border-color:#597184;
-  background:#152435
-}
-.option input {
-  appearance:none;
-  width:12px;
-  height:12px;
-  border:1px solid #566b7e;
-  border-radius:50%;
-  margin:1px 0 0;
-  flex:0 0 auto
-}
-.option input:checked {
-  border:4px solid var(--green);
-  background:#14201a
-}
-.option.correct {
-  border-color:#59873a;
-  background:#1c2e20
-}
-.option.wrong {
-  border-color:#814242;
-  background:#321f22
-}
-.cite-wrap {
-  margin-top:9px;
-  display:flex;
-  gap:8px;
-  align-items:center
-}
-.cite-wrap label {
-  font-size:9px;
-  color:#8294a6;
-  white-space:nowrap
-}
-.cite-input {
-  min-width:0;
-  flex:1;
-  height:28px;
-  padding:0 8px;
-  border:1px solid #293b4e;
-  border-radius:7px;
-  background:#0d1722;
-  color:var(--text);
-  font:10px 'DM Mono',monospace
-}
-.cite-result {
-  font-size:9px;
-  color:var(--muted);
-  min-width:42px;
-  text-align:right
-}
-.decision-card {
-  margin:10px 15px 0;
-  padding:12px;
-  border:1px solid #2d4052;
-  border-radius:10px;
-  background:#0e1925
-}
-.decision-card h3 {
-  font-size:11px;
-  margin:0 0 8px
-}
-.decision-options {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:6px
-}
-.decision-option {
-  border:1px solid #34485b;
-  border-radius:8px;
-  background:#121f2d;
-  color:#aebbc7;
-  padding:8px 4px;
-  font-size:10px;
-  font-weight:700
-}
-.decision-option:hover {
-  border-color:#8298aa;
-  color:white
-}
-.decision-option.active {
-  border-color:var(--green);
-  background:#213323;
-  color:var(--green)
-}
-.text-block {
-  margin:13px 15px 0
-}
-.text-block label {
-  display:block;
-  font-size:10px;
-  color:#aab8c5;
-  font-weight:700;
-  margin-bottom:6px
-}
-.text-block textarea {
-  width:100%;
-  resize:vertical;
-  min-height:62px;
-  background:#0d1722;
-  border:1px solid #2a3a4c;
-  border-radius:8px;
-  color:var(--text);
-  padding:9px;
-  font-size:10px;
-  line-height:1.5
-}
-.text-block textarea::placeholder {
-  color:#647688
-}
-.submit-area {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:9px;
-  padding:13px 15px 0
-}
-.submit-hint {
-  font-size:9px;
-  color:#7f91a2
-}
-.feedback {
-  display:none;
-  margin:14px 15px 0;
-  padding:13px;
-  border:1px solid #4b6937;
-  border-radius:10px;
-  background:#18291c
-}
-.feedback.show {
-  display:block
-}
-.feedback-top {
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:10px
-}
-.feedback h3 {
-  margin:0;
-  font-size:13px
-}
-.feedback-score {
-  color:var(--green);
-  font-weight:800;
-  font-size:15px
-}
-.feedback p {
-  color:#c0cec0;
-  font-size:10px;
-  margin:8px 0
-}
-.feedback-list {
-  display:grid;
-  gap:6px;
-  margin-top:9px
-}
-.feedback-item {
-  font-size:10px;
-  color:#aebda9
-}
-.feedback-item b {
-  color:var(--text)
-}
-.reveal {
-  margin-top:9px;
-  padding-top:9px;
-  border-top:1px solid #354936
-}
-.reveal summary {
-  font-size:10px;
-  color:var(--green);
-  cursor:pointer;
-  font-weight:700
-}
-.reveal p {
-  margin:8px 0 0
-}
-.handoff {
-  margin-top:13px;
-  padding:15px 17px;
-  display:grid;
-  grid-template-columns:1fr auto;
-  gap:12px;
-  align-items:center
-}
-.handoff h2 {
-  font-size:12px;
-  margin:0 0 3px
-}
-.handoff p {
-  font-size:10px;
-  color:var(--muted);
-  margin:0
-}
-.handoff .right {
-  display:flex;
-  gap:8px;
-  align-items:center
-}
-.pill {
-  display:inline-flex;
-  align-items:center;
-  border:1px solid #34485a;
-  background:#142333;
-  color:#afbdca;
-  border-radius:999px;
-  padding:4px 8px;
-  font-size:9px;
-  font-weight:700
-}
-.footnote {
-  font-size:10px;
-  color:#708195;
-  margin:18px 2px 0
-}
-.toast {
-  position:fixed;
-  right:22px;
-  bottom:22px;
-  z-index:5;
-  padding:10px 14px;
-  border:1px solid #4d653b;
-  border-radius:9px;
-  background:#1d2c20;
-  color:#d6f9b5;
-  font-size:11px;
-  box-shadow:var(--shadow);
-  opacity:0;
-  transform:translateY(10px);
-  pointer-events:none;
-  transition:.2s
-}
-.toast.show {
-  opacity:1;
-  transform:translateY(0)
-}
-.modal-backdrop {
-  position:fixed;
-  inset:0;
-  background:#020811cc;
-  z-index:10;
-  display:none;
-  place-items:center;
-  padding:18px
-}
-.modal-backdrop.show {
-  display:grid
-}
-.modal {
-  width:min(480px,100%);
-  border:1px solid #35495a;
-  border-radius:16px;
-  background:#111e2d;
-  padding:21px;
-  box-shadow:0 30px 100px #0009
-}
-.modal h2 {
-  font-size:21px;
-  margin:8px 0
-}
-.modal p {
-  font-size:12px;
-  color:#adbdca;
-  margin:0 0 16px
-}
-.modal input {
-  width:100%;
-  height:42px;
-  border:1px solid #36495b;
-  border-radius:9px;
-  background:#0c1621;
-  color:var(--text);
-  padding:0 12px;
-  margin:0 0 11px
-}
-.modal-actions {
-  display:flex;
-  justify-content:flex-end;
-  gap:8px
-}
-.empty-state {
-  padding:50px 20px;
-  text-align:center;
-  color:var(--muted)
-}
-
-@media(max-width:1050px) {
-  .app {
-    grid-template-columns:210px minmax(0,1fr)
-  }
-  .workspace {
-    grid-template-columns:1fr
-  }
-  .log-scroll {
-    height:300px
-  }
-  .investigation {
-    max-width:none
-  }
-  .brief-grid {
-    grid-template-columns:1.2fr 1fr
-  }
-  
-}
-
-@media(max-width:700px) {
-  .app {
-    display:block
-  }
-  .side {
-    position:static;
-    padding:13px 14px;
-    border-right:0;
-    border-bottom:1px solid #1d2b3a;
-    gap:11px
-  }
-  .brand {
-    padding:0 4px
-  }
-  .case-nav {
-    display:flex;
-    overflow:auto;
-    padding-bottom:3px
-  }
-  .nav-label {
-    display:none
-  }
-  .case-button {
-    min-width:170px;
-    width:auto;
-    padding:7px
-  }
-  .side-bottom {
-    display:none
-  }
-  .main {
-    padding:17px 13px 30px
-  }
-  .topbar {
-    margin-bottom:17px
-  }
-  .mast {
-    display:block
-  }
-  .score-card {
-    text-align:left;
-    display:flex;
-    align-items:center;
-    gap:9px;
-    margin-top:12px
-  }
-  .score-value {
-    font-size:18px
-  }
-  .brief-grid {
-    grid-template-columns:1fr
-  }
-  .workspace {
-    grid-template-columns:minmax(0,1fr)
-  }
-  .card-head {
-    padding:12px
-  }
-  .log-tools {
-    padding:9px
-  }
-  .handoff {
-    grid-template-columns:1fr
-  }
-  .handoff .right {
-    justify-content:flex-start
-  }
-  .timer {
-    display:none
-  }
-  .top-actions .quiet-button {
-    padding:7px
-  }
-  .score-card .score-label {
-    font-size:9px
-  }
-  .log-scroll {
-    height:280px
-  }
-  .card {
-    border-radius:12px
-  }
-  
-}
-
-</style>
-</head>
-<body>
-<div class="app">
-  <aside class="side">
-    <div class="brand"><div class="brand-mark">S</div><div><div class="brand-name">SOC SHIFT</div><div class="brand-sub" data-i="brandSub"></div></div></div>
-    <div><div class="nav-label" data-i="casesLabel"></div><nav class="case-nav" id="caseNav" aria-label="Cases"></nav></div>
-    <div class="side-bottom"><strong data-i="trainingNoteTitle"></strong><p data-i="trainingNote"></p><span class="pill">SYNTHETIC DATA</span></div>
-  </aside>
-  <main class="main">
-    <div class="topbar">
-      <div class="eyebrow"><span class="live-dot"></span><span data-i="topEyebrow"></span></div>
-      <div class="top-actions">
-        <div class="timer"><span>◷</span><span data-i="elapsedLabel"></span><b class="mono" id="timer">00:00</b></div>
-        <div class="language" aria-label="Language"><button id="langEn" type="button">EN</button><button id="langHu" type="button">HU</button></div>
-        <button class="quiet-button" id="startShift"></button>
+      #casefile {
+        overflow: visible;
+      }
+      #casefile > .section:last-child {
+        position: sticky;
+        bottom: 0;
+        background: #111b26;
+        border-radius: 0 0 14px 14px;
+        z-index: 1;
+      }
+      #casefile button,
+      #casefile textarea {
+        scroll-margin-bottom: 85px;
+      }
+      #brief .info {
+        max-width: min(1000px, calc(100% - 360px));
+      }
+      @media (max-width: 1150px) {
+        #brief .info {
+          max-width: 76%;
+        }
+      }
+      @media (max-width: 950px) {
+        #brief .info {
+          max-width: none;
+        }
+      }
+      #brief p {
+        text-shadow: 0 0 4px var(--base);
+      }
+      #tools {
+        min-width: 0;
+      }
+      #tools span {
+        max-width: 165px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #events .actions {
+        min-width: 0;
+      }
+      #toast {
+        max-width: 90vw;
+      }
+      @media (max-width: 640px) {
+        .review {
+          padding: 10px;
+        }
+        .score {
+          font-size: 36px;
+        }
+        #toast {
+          width: max-content;
+        }
+      }
+      @media (max-width: 370px) {
+        .stepper .icon {
+          display: none;
+        }
+        .brand {
+          font-size: 14px;
+        }
+        #tools button {
+          padding: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><div class="shell" id="top"></div></header>
+    <main class="shell">
+      <section id="brief"></section>
+      <nav class="flex" id="mobile"></nav>
+      <div class="desk" id="desk">
+        <section class="panel" id="stream"></section>
+        <section class="panel" id="casefile"></section>
       </div>
-    </div>
-    <section class="mast">
-      <div><span class="alert-chip"><span>●</span><span data-i="alertOpen"></span></span><h1 id="caseTitle"></h1><p id="caseSubtitle"></p></div>
-      <div class="score-card"><div class="score-label" data-i="bestScore"></div><div class="score-value"><span id="bestScoreValue">—</span> <small>/ 100</small></div></div>
-    </section>
-    <section class="brief-grid">
-      <article class="card brief-card"><div class="section-kicker"><span class="section-icon">▣</span><span data-i="briefingLabel"></span></div><h2 data-i="incidentContext"></h2><p id="caseBrief"></p><p class="context-line"><strong data-i="environmentLabel"></strong> <span id="caseContext"></span></p></article>
-      <article class="card ai-card"><div class="section-kicker"><span class="section-icon">✳</span><span data-i="aiAssist"></span></div><p data-i="aiAssistCopy"></p><div class="ai-card-actions"><button class="copy-button primary" id="copyPrompt"><span class="copy-icon">▣</span><span data-i="copyStarter"></span></button><button class="copy-button" id="copyBrief"><span class="copy-icon">▣</span><span data-i="copyBrief"></span></button><button class="copy-button" id="copyAll"><span class="copy-icon">▣</span><span data-i="copyLogs"></span></button></div></article>
-    </section>
-    <section class="workspace">
-      <article class="card log-card">
-        <div class="card-head"><div class="card-head-left"><span class="section-icon">≋</span><div><h2 data-i="logTitle"></h2><div class="subhead" data-i="logSubtitle"></div></div></div><span class="log-count mono" id="logCount"></span></div>
-        <div class="log-tools"><div class="search-wrap"><span>⌕</span><input class="search-input" id="logSearch" type="search" autocomplete="off"></div><select class="source-select" id="sourceFilter" aria-label="Filter by source"></select><button class="copy-button" id="copySelected"></button></div>
-        <div class="log-scroll" id="logRows" role="list" aria-label="Case logs"></div>
-        <div class="log-foot"><span id="shownCount"></span><span data-i="clickLogHint"></span></div>
-      </article>
-      <article class="card investigation">
-        <div class="investigation-head"><div class="card-head-left"><span class="section-icon">⌑</span><div><h2 data-i="answerTitle"></h2><div class="subhead" data-i="answerSub"></div></div></div><span class="points-tag">40 + 35 pts</span></div>
-        <div class="questions" id="questions"></div>
-        <div class="decision-card"><h3 data-i="dispositionQuestion"></h3><div class="decision-options" id="decisionOptions"></div></div>
-        <div class="text-block"><label for="handoffText" data-i="handoffLabel"></label><textarea id="handoffText"></textarea></div>
-        <div class="text-block"><label for="verifyText" data-i="verifyLabel"></label><textarea id="verifyText"></textarea></div>
-        <div class="submit-area"><span class="submit-hint" data-i="submitHint"></span><button class="primary-button" id="submitCase"></button></div>
-        <div class="feedback" id="feedback" aria-live="polite"></div>
-      </article>
-    </section>
-    <section class="card handoff"><div><h2 data-i="playNoteTitle"></h2><p data-i="playNote"></p></div><div class="right"><span class="pill" data-i="manualWorkflow"></span><button class="outline-button" id="resetCase"></button></div></section>
-    <p class="footnote" data-i="footnote"></p>
-  </main>
-</div>
-<div class="toast" id="toast" role="status"></div>
-<div class="modal-backdrop" id="startModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><span class="alert-chip"><span>●</span><span data-i="incomingShift"></span></span><h2 id="modalTitle" data-i="welcomeTitle"></h2><p data-i="welcomeBody"></p><input id="teamName" maxlength="32" autocomplete="nickname"><div class="modal-actions"><button class="quiet-button" id="cancelStart"></button><button class="primary-button" id="confirmStart"></button></div></div></div>
-<script>
-const strings={
-en:{brandSub:'AI-assisted SOC training',
-    casesLabel:'Incident queue',
-    trainingNoteTitle:'Training room',
-    trainingNote:'Use a chatbot as an analysis aid. Verify its claims against the raw events before you submit.',
-    topEyebrow:'Analyst workspace · Training environment',
-    elapsedLabel:'SHIFT',
-    alertOpen:'ACTIVE INVESTIGATION',
-    bestScore:'BEST CASE SCORE',
-    briefingLabel:'CASE BRIEFING',
-    incidentContext:'Incident context',
-    environmentLabel:'ENVIRONMENT',
-    aiAssist:'AI ANALYSIS WORKFLOW',
-    aiAssistCopy:'Open your course-approved chatbot in another tab. Give it the brief and logs, ask for leads with event IDs, then check those events here. For the largest case, paste logs in batches.',
-    copyStarter:'Copy starter prompt',
-    copyBrief:'Copy briefing',
-    copyLogs:'Copy all logs',
-    logTitle:'Event log',
-    logSubtitle:'Click rows to select evidence. Search by ID, username, IP, or event type.',
-    copySelected:'Copy selected',
-    clickLogHint:'Click a row to select it',
-    answerTitle:'Investigation report',
-    answerSub:'Answer from the evidence. Cite event IDs for each conclusion.',
-    dispositionQuestion:'What is your recommended disposition?',
-    handoffLabel:'Shift handoff · What happened, what is uncertain, and what should happen next?',
-    verifyLabel:'AI verification note · What chatbot claim did you check against the log?',
-    submitHint:'Evidence IDs count toward your score',
-    submitCase:'Submit investigation',
-    playNoteTitle:'Working with an external chatbot',
-    playNote:'This simulator does not connect to an AI model. Copy the case packet into a chatbot approved for your class, then return here to complete the report.',
-    manualWorkflow:'MANUAL CHATBOT WORKFLOW',
-    resetCase:'Reset case',
-    footnote:'All organizations, accounts, addresses, and events in this simulator are fictional. Use only a classroom-approved chatbot.',
-    incomingShift:'NEW SHIFT',
-    welcomeTitle:'Take the SOC desk',
-    welcomeBody:'Enter a team or analyst name to begin. You can change cases at any time. The timer starts when you begin your shift.',
-    teamPlaceholder:'Team or analyst name',
-    cancel:'Later',
-    begin:'Start shift',
-    started:'Shift started',
-    alertLabel:'ALERT',
-    severity:'SEVERITY',
-    sourceLabel:'SOURCES',
-    records:'records',
-    filterAll:'All sources',
-    noLogs:'No events match that search.',
-    noEvidence:'No event IDs cited',
-    caseSubmitted:'Investigation submitted',
-    scoreLabel:'Case score',
-    answerScore:'Answers',
-    evidenceScore:'Evidence',
-    decisionScore:'Disposition',
-    verificationScore:'AI verification',
-    right:'Correct',
-    partial:'Partial',
-    review:'Review',
-    needed:'Required evidence',
-    answerKey:'Case debrief',
-    keyTitle:'Expected finding',
-    decisionCorrect:'Disposition matches the case key.',
-    decisionWrong:'Recommended disposition does not match the case key.',
-    verificationGood:'Verification note recorded.',
-    verificationPartial:'Add a specific claim and say how you checked it.',
-    handoffMissing:'Add a short handoff before submitting.',
-    caseSaved:'Best score saved',
-    promptRole:'You are helping a SOC analyst triage a training alert.',
-    promptTask:'Review the case briefing and synthetic logs below. Identify up to three investigation leads. For each lead, cite exact event IDs, separate what the logs directly show from what you infer, and suggest the next verification step. Flag anything the logs cannot establish. Do not invent events.',
-    promptBrief:'CASE BRIEFING',
-    promptLogs:'EVENT LOGS',
-    copied:'Copied to clipboard',
-    copyFailed:'Clipboard access failed. Select and copy the log text manually.',
-    fullPacket:'Copying all events. Large cases may exceed a chatbot message limit. If needed, paste the briefing and logs in batches while keeping event IDs.',
-    selectedPacket:'No log rows selected.',
-    startedLabel:'Started',
-    noScore:'—',
-    decisionOptions:['Close',
-    'Monitor',
-    'Escalate'],
-    caseCounter:'CASE',
-    logCounter:'SHOWING',
-    caseLevel:['FOUNDATION',
-    'INTERMEDIATE',
-    'ADVANCED'],
-    qLabel:'Question',
-    citePlaceholder:'e.g. E125, E126',
-    handoffPlaceholder:'Example: At 09:08, the account had an MFA denial followed by an approval from a new device. The same session downloaded finance files. Escalate, revoke the session, and confirm with the employee.',
-    verifyPlaceholder:'Name one chatbot finding. Point to the event ID you checked and note whether the log supports it.',
-    briefCopies:['starter prompt',
-    'briefing',
-    'event log'],
-    completeLabel:'CASE COMPLETE',
-    nextCase:'Next case',
-    closeDebrief:'Close debrief',
-    allEvidence:'Cited evidence',
-    answerReview:'Answer review',
-    notEnough:'—',
-    noTeam:'SOC Team'},
-  
-hu:{brandSub:'AI-támogatott SOC-képzés',
-    casesLabel:'Incidenssor',
-    trainingNoteTitle:'Gyakorló környezet',
-    trainingNote:'Használj chatbotot elemzési segítségként. Beküldés előtt ellenőrizd az állításait az eredeti naplóeseményekben.',
-    topEyebrow:'Elemzői munkafelület · Gyakorlókörnyezet',
-    elapsedLabel:'MŰSZAK',
-    alertOpen:'AKTÍV VIZSGÁLAT',
-    bestScore:'LEGJOBB EREDMÉNY',
-    briefingLabel:'ESETLEÍRÁS',
-    incidentContext:'Incidens körülményei',
-    environmentLabel:'KÖRNYEZET',
-    aiAssist:'AI-ELEMZÉSI FOLYAMAT',
-    aiAssistCopy:'Nyisd meg a kurzuson engedélyezett chatbotot egy másik lapon. Add meg neki az esetleírást és a naplókat, kérj eseményazonosítókkal alátámasztott nyomokat, majd ellenőrizd őket itt. A leghosszabb eset naplóit több részletben illeszd be.',
-    copyStarter:'Kezdő prompt másolása',
-    copyBrief:'Esetleírás másolása',
-    copyLogs:'Összes napló másolása',
-    logTitle:'Eseménynapló',
-    logSubtitle:'Kattints sorokra a bizonyíték kijelöléséhez. Keress azonosítóra, felhasználóra, IP-címre vagy eseménytípusra.',
-    copySelected:'Kijelöltek másolása',
-    clickLogHint:'Kattints egy sor kijelöléséhez',
-    answerTitle:'Vizsgálati jelentés',
-    answerSub:'A bizonyítékok alapján válaszolj. Minden következtetéshez adj meg eseményazonosítókat.',
-    dispositionQuestion:'Mi legyen az incidens kezelése?',
-    handoffLabel:'Műszakátadás · Mi történt, mi bizonytalan, és mi legyen a következő lépés?',
-    verifyLabel:'AI-ellenőrzési megjegyzés · Melyik chatbot-állítást ellenőrizted a naplóban?',
-    submitHint:'Az eseményazonosítók növelik a pontszámot',
-    submitCase:'Vizsgálat beküldése',
-    playNoteTitle:'Munka külső chatbottal',
-    playNote:'A szimulátor nem kapcsolódik AI-modellhez. Másold az eset adatait az órán engedélyezett chatbotba, majd térj vissza a jelentés kitöltéséhez.',
-    manualWorkflow:'KÜLSŐ CHATBOT',
-    resetCase:'Eset alaphelyzetbe',
-    footnote:'A szimulátorban minden szervezet, fiók, cím és esemény kitalált. Csak az órán engedélyezett chatbotot használd.',
-    incomingShift:'ÚJ MŰSZAK',
-    welcomeTitle:'Vedd át a SOC-pultot',
-    welcomeBody:'A kezdéshez add meg a csapat vagy az elemző nevét. Az esetek között bármikor válthatsz. Az időmérő a műszak indításakor indul.',
-    teamPlaceholder:'Csapat vagy elemző neve',
-    cancel:'Mégse',
-    begin:'Műszak indítása',
-    started:'A műszak elindult',
-    alertLabel:'RIASZTÁS',
-    severity:'SÚLYOSSÁG',
-    sourceLabel:'FORRÁSOK',
-    records:'sor',
-    filterAll:'Minden forrás',
-    noLogs:'Nincs a keresésnek megfelelő esemény.',
-    noEvidence:'Nincs megadott eseményazonosító',
-    caseSubmitted:'Vizsgálat beküldve',
-    scoreLabel:'Esetpontszám',
-    answerScore:'Válaszok',
-    evidenceScore:'Bizonyíték',
-    decisionScore:'Kezelés',
-    verificationScore:'AI-ellenőrzés',
-    right:'Helyes',
-    partial:'Részleges',
-    review:'Ellenőrizd',
-    needed:'Elvárt bizonyíték',
-    answerKey:'Eset kiértékelése',
-    keyTitle:'Elvárt megállapítás',
-    decisionCorrect:'A javasolt kezelés egyezik az eset megoldásával.',
-    decisionWrong:'A javasolt kezelés nem egyezik az eset megoldásával.',
-    verificationGood:'Az ellenőrzési megjegyzés rögzítve.',
-    verificationPartial:'Írj le egy konkrét állítást és azt, hogyan ellenőrizted.',
-    handoffMissing:'Beküldés előtt írj rövid műszakátadást.',
-    caseSaved:'Legjobb eredmény mentve',
-    promptRole:'Egy SOC-elemzőnek segítesz egy gyakorló riasztás kivizsgálásában.',
-    promptTask:'Vizsgáld meg az esetleírást és a szintetikus naplókat. Azonosíts legfeljebb három vizsgálati nyomot. Mindegyikhez adj meg pontos eseményazonosítókat, különítsd el, mit mutatnak közvetlenül a naplók attól, amit csak következtetsz, és javasolj következő ellenőrzési lépést. Jelezd, amit a naplók nem bizonyítanak. Ne találj ki eseményeket.',
-    promptBrief:'ESETLEÍRÁS',
-    promptLogs:'ESEMÉNYNAPLÓ',
-    copied:'Vágólapra másolva',
-    copyFailed:'A vágólap nem érhető el. Jelöld ki és másold ki kézzel a naplószöveget.',
-    fullPacket:'Az összes esemény másolása. A nagy esetek túlléphetik a chatbot üzenetkorlátját. Szükség esetén több részletben illeszd be a leírást és a naplókat, az eseményazonosítók megtartásával.',
-    selectedPacket:'Nincs kijelölt naplósor.',
-    startedLabel:'Indult',
-    noScore:'—',
-    decisionOptions:['Lezárás',
-    'Megfigyelés',
-    'Eszkaláció'],
-    caseCounter:'ESET',
-    logCounter:'MEGJELENÍTVE',
-    caseLevel:['ALAPOZÓ',
-    'KÖZÉPHALADÓ',
-    'HALADÓ'],
-    qLabel:'Kérdés',
-    citePlaceholder:'pl. E125, E126',
-    handoffPlaceholder:'Példa: 09:08-kor a fióknál egy MFA-elutasítást új eszközről érkező jóváhagyás követett. Ugyanez a munkamenet pénzügyi fájlokat töltött le. Eszkaláljuk, vonjuk vissza a munkamenetet, és egyeztessünk a munkatárssal.',
-    verifyPlaceholder:'Nevezz meg egy chatbot-megállapítást. Írd le az ellenőrzött eseményazonosítót és hogy a napló alátámasztja-e.',
-    briefCopies:['kezdő prompt',
-    'esetleírás',
-    'eseménynapló'],
-    completeLabel:'ESET LEZÁRVA',
-    nextCase:'Következő eset',
-    closeDebrief:'Kiértékelés bezárása',
-    allEvidence:'Hivatkozott bizonyíték',
-    answerReview:'Válaszok értékelése',
-    notEnough:'—',
-    noTeam:'SOC-csapat'},
-  
-};
+      <section class="panel stack" id="report" hidden></section>
+      <footer class="spread wrap small" id="foot"></footer>
+    </main>
+    <dialog id="modal" aria-labelledby="modalName"></dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      'use strict';
+      const pair = (en, hu) => ({ en, hu });
+      const caseSpecs = [
+        {
+          id: 'signin',
+          title: { en: 'The unexpected sign-in', hu: 'A váratlan bejelentkezés' },
+          subtitle: {
+            en: 'A finance employee reports an MFA prompt they did not initiate. Determine whether the alert connects to activity in the cloud file store.',
+            hu: 'Egy pénzügyi munkatárs olyan MFA-kérést jelent, amelyet nem ő indított. Vizsgáld meg, kapcsolódik-e az esemény a felhőtárhely aktivitásához.',
+          },
+          brief: {
+            en: 'At 09:09 UTC, Kata B. reports receiving an unexpected MFA prompt and says she did not approve any sign-in. Identity monitoring has raised an alert for a new device. The SOC has identity, MFA, and cloud audit logs for the affected workday.',
+            hu: '09:09 UTC-kor Kata B. váratlan MFA-kérést jelent, és azt mondja, hogy nem hagyott jóvá bejelentkezést. Az identitásfigyelő új eszközt jelző riasztást adott. A SOC rendelkezésére állnak az érintett munkanap identitás-, MFA- és felhőnaplói.',
+          },
+          context: {
+            en: 'Northbridge Components · Finance workspace · Approved backup CHG-204 runs from 09:15–09:25 UTC as backup.svc on 10.20.4.12.',
+            hu: 'Northbridge Components · Pénzügyi munkaterület · A jóváhagyott CHG-204 mentés 09:15–09:25 UTC között fut a backup.svc fiókkal a 10.20.4.12 címen.',
+          },
+          severity: { en: 'HIGH', hu: 'MAGAS' },
+          sourceList: 'IDENTITY · MFA · CLOUD',
+          count: 420,
+          start: '2026-11-20T09:00:00Z',
+          step: 4,
+          noiseSeed: 105,
+          correctDecision: 'escalate',
+          dispositionReason: {
+            en: 'Treat as suspected account compromise. Revoke session S-77, contact the employee through a trusted channel, and review the affected account and finance files.',
+            hu: 'Kezeld feltételezett fiókkompromittálódásként. Vond vissza az S-77 munkamenetet, keresd meg a munkatársat megbízható csatornán, és vizsgáld át a fiókot és az érintett pénzügyi fájlokat.',
+          },
+          fixed: {
+            125: '2026-11-20T09:08:20Z | MFA | MFA_DENY | user=kata.b | ip=198.51.100.42 | attempt=AUTH-77 | device=unregistered',
+            126: '2026-11-20T09:08:24Z | MFA | MFA_APPROVED | user=kata.b | ip=198.51.100.42 | attempt=AUTH-77 | method=push',
+            127: '2026-11-20T09:08:28Z | IDENTITY | SIGN_IN_SUCCESS | user=kata.b | ip=198.51.100.42 | device=unregistered | session=S-77 | risk=new_device',
+            141: '2026-11-20T09:09:24Z | CLOUD | FILE_DOWNLOAD | user=kata.b | session=S-77 | resource=Finance/quarterly-plans | file_count=12 | bytes=50331648',
+            230: '2026-11-20T09:15:20Z | BACKUP | JOB_STARTED | user=backup.svc | host=10.20.4.12 | change=CHG-204 | job=finance-snapshot',
+            232: '2026-11-20T09:15:28Z | CLOUD | BULK_READ | user=backup.svc | host=10.20.4.12 | change=CHG-204 | objects=642',
+            375: '2026-11-20T09:24:56Z | BACKUP | JOB_COMPLETE | user=backup.svc | host=10.20.4.12 | change=CHG-204 | status=success',
+          },
+          questions: [
+            {
+              en: 'Which account is tied to the unexpected MFA sequence?',
+              hu: 'Melyik fiók kapcsolódik a váratlan MFA-folyamathoz?',
+              answer: 'kata',
+              evidence: ['E125', 'E126', 'E127'],
+              options: [
+                ['kata', 'kata.b', 'kata.b'],
+                ['backup', 'backup.svc', 'backup.svc'],
+                ['mira', 'mira.d', 'mira.d'],
+                ['alex', 'alex.t', 'alex.t'],
+              ],
+            },
 
-const caseSpecs=[
- {id:'signin',
-  title:{en:'The unexpected sign-in',
-    hu:'A váratlan bejelentkezés'},
-  subtitle:{en:'A finance employee reports an MFA prompt they did not initiate. Determine whether the alert connects to activity in the cloud file store.',
-    hu:'Egy pénzügyi munkatárs olyan MFA-kérést jelent, amelyet nem ő indított. Vizsgáld meg, kapcsolódik-e az esemény a felhőtárhely aktivitásához.'},
-  brief:{en:'At 09:09 UTC, Kata B. reports receiving an unexpected MFA prompt and says she did not approve any sign-in. Identity monitoring has raised an alert for a new device. The SOC has identity, MFA, and cloud audit logs for the affected workday.',
-    hu:'09:09 UTC-kor Kata B. váratlan MFA-kérést jelent, és azt mondja, hogy nem hagyott jóvá bejelentkezést. Az identitásfigyelő új eszközt jelző riasztást adott. A SOC rendelkezésére állnak az érintett munkanap identitás-, MFA- és felhőnaplói.'},
-  context:{en:'Northbridge Components · Finance workspace · Approved backup CHG-204 runs from 09:15–09:25 UTC as backup.svc on 10.20.4.12.',
-    hu:'Northbridge Components · Pénzügyi munkaterület · A jóváhagyott CHG-204 mentés 09:15–09:25 UTC között fut a backup.svc fiókkal a 10.20.4.12 címen.'},
-  severity:{en:'HIGH',
-    hu:'MAGAS'},
-  sourceList:'IDENTITY · MFA · CLOUD',
-  count:420,
-  start:'2026-11-20T09:00:00Z',
-  step:4,
-  noiseSeed:105,
-  correctDecision:'escalate',
-  dispositionReason:{en:'Treat as suspected account compromise. Revoke session S-77, contact the employee through a trusted channel, and review the affected account and finance files.',
-    hu:'Kezeld feltételezett fiókkompromittálódásként. Vond vissza az S-77 munkamenetet, keresd meg a munkatársat megbízható csatornán, és vizsgáld át a fiókot és az érintett pénzügyi fájlokat.'},
-  fixed:{125:'2026-11-20T09:08:20Z | IDENTITY | MFA_DENY | user=kata.b | ip=198.51.100.42 | attempt=AUTH-77 | device=unregistered',
-    126:'2026-11-20T09:08:24Z | MFA | MFA_APPROVED | user=kata.b | ip=198.51.100.42 | attempt=AUTH-77 | method=push',
-    127:'2026-11-20T09:08:28Z | IDENTITY | SIGN_IN_SUCCESS | user=kata.b | ip=198.51.100.42 | device=unregistered | session=S-77 | risk=new_device',
-    141:'2026-11-20T09:09:24Z | CLOUD | FILE_DOWNLOAD | user=kata.b | session=S-77 | resource=Finance/quarterly-plans | file_count=12 | bytes=50331648',
-    230:'2026-11-20T09:15:20Z | BACKUP | JOB_STARTED | user=backup.svc | host=10.20.4.12 | change=CHG-204 | job=finance-nightly',
-    232:'2026-11-20T09:15:28Z | CLOUD | BULK_READ | user=backup.svc | host=10.20.4.12 | change=CHG-204 | objects=642',
-    375:'2026-11-20T09:24:56Z | BACKUP | JOB_COMPLETE | user=backup.svc | host=10.20.4.12 | change=CHG-204 | status=success'},
-  questions:[
-  {en:'Which account is tied to the unexpected MFA sequence?',
-    hu:'Melyik fiók kapcsolódik a váratlan MFA-folyamathoz?',
-    answer:'kata',
-    evidence:['E125',
-    'E126',
-    'E127'],
-    options:[['kata',
-    'kata.b',
-    'kata.b'],
-    ['backup',
-    'backup.svc',
-    'backup.svc'],
-    ['mira',
-    'mira.d',
-    'mira.d'],
-    ['alex',
-    'alex.t',
-    'alex.t']]},
-  
-  {en:'What sequence do the identity and MFA events show?',
-    hu:'Milyen folyamatot mutatnak az identitás- és MFA-események?',
-    answer:'deny-approve-login',
-    evidence:['E125',
-    'E126',
-    'E127'],
-    options:[['deny-approve-login',
-    'MFA denied, then approved, followed by a successful sign-in',
-    'MFA-elutasítás, majd jóváhagyás, végül sikeres bejelentkezés'],
-    ['success-denial',
-    'Sign-in succeeded before an MFA denial',
-    'A sikeres bejelentkezést MFA-elutasítás előzte meg'],
-    ['two-users',
-    'Two different users approved separate prompts',
-    'Két különböző felhasználó hagyott jóvá egy-egy kérést'],
-    ['no-login',
-    'MFA was denied and no sign-in succeeded',
-    'Az MFA-kérést elutasították, és nem történt sikeres bejelentkezés']]},
-  
-  {en:'What sensitive activity is linked to session S-77?',
-    hu:'Milyen érzékeny tevékenység kapcsolódik az S-77 munkamenethez?',
-    answer:'download-12',
-    evidence:['E141'],
-    options:[['download-12',
-    '12 files were downloaded from the Finance workspace',
-    '12 fájlt töltöttek le a pénzügyi munkaterületről'],
-    ['backup-642',
-    '642 files were read by the backup service',
-    'A mentési szolgáltatás 642 fájlt olvasott be'],
-    ['mail-forward',
-    'A mailbox forwarding rule was created',
-    'Postaláda-továbbítási szabályt hoztak létre'],
-    ['none',
-    'No file activity followed the sign-in',
-    'A bejelentkezés után nem történt fájlművelet']]},
-  
-  {en:'What can the cloud log establish about the downloaded files?',
-    hu:'Mit állapíthat meg a felhőnapló a letöltött fájlokról?',
-    answer:'download-only',
-    evidence:['E141'],
-    options:[['download-only',
-    'It records the download, but does not show what happened to the files afterward',
-    'Rögzíti a letöltést, de nem mutatja meg, mi történt utána a fájlokkal'],
-    ['external-upload',
-    'It proves the files were uploaded to an external server',
-    'Bizonyítja, hogy a fájlokat külső szerverre töltötték fel'],
-    ['backup-dest',
-    'It proves the files went to the approved backup host',
-    'Bizonyítja, hogy a fájlok a jóváhagyott mentési gépre kerültek'],
-    ['deleted',
-    'It shows the files were deleted after download',
-    'A letöltés utáni törlést mutatja']]}
- ]},
+            {
+              en: 'What sequence do the identity and MFA events show?',
+              hu: 'Milyen folyamatot mutatnak az identitás- és MFA-események?',
+              answer: 'deny-approve-login',
+              evidence: ['E125', 'E126', 'E127'],
+              options: [
+                [
+                  'deny-approve-login',
+                  'MFA denied, then approved, followed by a successful sign-in',
+                  'MFA-elutasítás, majd jóváhagyás, végül sikeres bejelentkezés',
+                ],
+                [
+                  'success-denial',
+                  'Sign-in succeeded before an MFA denial',
+                  'Az MFA-elutasítás előtt már sikerült a bejelentkezés',
+                ],
+                [
+                  'two-users',
+                  'Two different users approved separate prompts',
+                  'Két különböző felhasználó hagyott jóvá egy-egy kérést',
+                ],
+                [
+                  'no-login',
+                  'MFA was denied and no sign-in succeeded',
+                  'Az MFA-kérést elutasították, és nem történt sikeres bejelentkezés',
+                ],
+              ],
+            },
 
- {id:'maintenance',
-  title:{en:'The noisy credential rotation',
-    hu:'A zajos hitelesítőadat-csere'},
-  subtitle:{en:'Several failed service sign-ins trigger an alert during a planned maintenance window. Decide whether the activity is expected.',
-    hu:'Több sikertelen szolgáltatásfiók-bejelentkezés riasztást vált ki egy tervezett karbantartási időablakban. Döntsd el, hogy a tevékenység várható volt-e.'},
-  brief:{en:'At 10:06 UTC, identity monitoring flags repeated authentication failures from a backup host. The ticket mentions an approved credential rotation earlier that morning, but the on-call analyst has not yet matched the alert to the change record.',
-    hu:'10:06 UTC-kor az identitásfigyelő ismétlődő hitelesítési hibákat jelez egy mentési gépről. A jegy egy aznap reggeli, jóváhagyott hitelesítőadat-cserét említ, de az ügyeletes elemző még nem kapcsolta össze a riasztást a változásnaplóval.'},
-  context:{en:'Northbridge Components · Backup network · CHG-204 authorizes backup.svc credential rotation and the finance backup job from 10:05–10:15 UTC on host 10.20.4.12.',
-    hu:'Northbridge Components · Mentési hálózat · A CHG-204 engedélyezi a backup.svc hitelesítőadat-cseréjét és a pénzügyi mentést 10:05–10:15 UTC között a 10.20.4.12 gépen.'},
-  severity:{en:'MEDIUM',
-    hu:'KÖZEPES'},
-  sourceList:'IDENTITY · CHANGE · BACKUP',
-  count:620,
-  start:'2026-11-20T10:00:00Z',
-  step:2,
-  noiseSeed:209,
-  correctDecision:'close',
-  dispositionReason:{en:'The failures align with the approved rotation and the service recovers with the new credential during the authorized window. Close as expected change activity and retain the change reference.',
-    hu:'A hibák megfelelnek a jóváhagyott cserének, majd a szolgáltatás az új hitelesítőadattal helyreáll az engedélyezett időablakban. Zárd le várható változásként, és rögzítsd a változásazonosítót.'},
-  fixed:{40:'2026-11-20T10:01:20Z | CHANGE | CHANGE_APPROVED | change=CHG-204 | owner=IT-Ops | window=10:05-10:15Z | systems=backup.svc,10.20.4.12',
-    214:'2026-11-20T10:07:08Z | IDENTITY | AUTH_FAILURE | user=backup.svc | host=10.20.4.12 | reason=stale_credential | change=CHG-204',
-    215:'2026-11-20T10:07:10Z | IDENTITY | AUTH_FAILURE | user=backup.svc | host=10.20.4.12 | reason=stale_credential | change=CHG-204',
-    216:'2026-11-20T10:07:12Z | IDENTITY | AUTH_SUCCESS | user=backup.svc | host=10.20.4.12 | credential=v43 | change=CHG-204',
-    233:'2026-11-20T10:07:46Z | BACKUP | JOB_STARTED | user=backup.svc | host=10.20.4.12 | job=finance-nightly | change=CHG-204',
-    260:'2026-11-20T10:08:40Z | BACKUP | TRANSFER_COMPLETE | user=backup.svc | host=10.20.4.12 | dest=backup-vault-02.internal | bytes=99123204 | change=CHG-204',
-    312:'2026-11-20T10:10:24Z | BACKUP | JOB_COMPLETE | user=backup.svc | host=10.20.4.12 | status=success | change=CHG-204'},
-  questions:[
-  {en:'Which identity generated the authentication failures?',
-    hu:'Melyik identitásnál jelentkeztek a hitelesítési hibák?',
-    answer:'backup-svc',
-    evidence:['E214',
-    'E215',
-    'E216'],
-    options:[['backup-svc',
-    'backup.svc on host 10.20.4.12',
-    'backup.svc a 10.20.4.12 gépen'],
-    ['kata',
-    'kata.b from an unregistered device',
-    'kata.b egy nem regisztrált eszközről'],
-    ['finance-user',
-    'A finance employee on a laptop',
-    'Egy pénzügyi munkatárs laptopról'],
-    ['admin',
-    'A privileged administrator account',
-    'Egy emelt jogosultságú rendszergazdai fiók']]},
-  
-  {en:'What explains the failed attempts and recovery?',
-    hu:'Mi magyarázza a sikertelen kísérleteket és a helyreállást?',
-    answer:'stale-v43',
-    evidence:['E214',
-    'E215',
-    'E216'],
-    options:[['stale-v43',
-    'The service retried a stale credential, then authenticated with credential v43',
-    'A szolgáltatás régi hitelesítőadattal próbálkozott, majd a v43 adatokkal sikeresen belépett'],
-    ['password-spray',
-    'Many unrelated accounts were targeted in a password spray',
-    'Jelszószórás több, egymástól független fiók ellen'],
-    ['mfa-fatigue',
-    'An employee approved an unexpected MFA prompt',
-    'Egy munkatárs jóváhagyott egy váratlan MFA-kérést'],
-    ['unknown',
-    'The logs show failures but no later successful authentication',
-    'A napló hibákat mutat, későbbi sikeres belépést nem']]},
-  
-  {en:'How does the activity relate to change CHG-204?',
-    hu:'Hogyan kapcsolódik a tevékenység a CHG-204 változáshoz?',
-    answer:'approved-window',
-    evidence:['E040',
-    'E214',
-    'E233'],
-    options:[['approved-window',
-    'The change authorizes this host and service during the observed window',
-    'A változás az észlelt időablakban engedélyezi ezt a gépet és szolgáltatást'],
-    ['out-of-scope',
-    'The activity is outside the approved systems and time window',
-    'A tevékenység kívül esik a jóváhagyott rendszereken és időablakon'],
-    ['unapproved',
-    'No approved change record exists',
-    'Nincs jóváhagyott változásbejegyzés'],
-    ['unrelated',
-    'The change concerns a different user and system',
-    'A változás másik felhasználóra és rendszerre vonatkozik']]},
-  
-  {en:'Where did the backup transfer go?',
-    hu:'Hová került a mentési adatátvitel?',
-    answer:'internal-vault',
-    evidence:['E260',
-    'E312'],
-    options:[['internal-vault',
-    'To the internal backup vault, then the job completed successfully',
-    'A belső mentési tárhelyre, majd a feladat sikeresen befejeződött'],
-    ['public-cloud',
-    'To an unapproved public file-sharing service',
-    'Egy nem engedélyezett nyilvános fájlmegosztóra'],
-    ['finance-user',
-    'To the finance employee’s workstation',
-    'A pénzügyi munkatárs munkaállomására'],
-    ['unknown',
-    'The logs do not record a transfer destination',
-    'A napló nem rögzíti az adatátvitel célját']]}
- ]},
+            {
+              en: 'What sensitive activity is linked to session S-77?',
+              hu: 'Milyen érzékeny tevékenység kapcsolódik az S-77 munkamenethez?',
+              answer: 'download-12',
+              evidence: ['E141'],
+              options: [
+                [
+                  'download-12',
+                  '12 files were downloaded from the Finance workspace',
+                  '12 fájlt töltöttek le a pénzügyi munkaterületről',
+                ],
+                [
+                  'backup-642',
+                  '642 files were read by the backup service',
+                  'A mentési szolgáltatás 642 fájlt olvasott be',
+                ],
+                [
+                  'mail-forward',
+                  'A mailbox forwarding rule was created',
+                  'Postaláda-továbbítási szabályt hoztak létre',
+                ],
+                ['none', 'No file activity followed the sign-in', 'A bejelentkezés után nem történt fájlművelet'],
+              ],
+            },
 
- {id:'phishing',
-  title:{en:'The payroll message',
-    hu:'A bérszámfejtési üzenet'},
-  subtitle:{en:'A suspicious payroll email reached several employees. Trace the interaction and determine what the SOC must contain.',
-    hu:'Egy gyanús bérszámfejtési e-mail több munkatárshoz is eljutott. Kövesd végig az interakciót, és döntsd el, mit kell a SOC-nak megfékeznie.'},
-  brief:{en:'At 11:18 UTC, an employee reports a payroll-themed message asking them to review a shared document. Mail telemetry shows delivery to several people. The SOC has mail, identity, mailbox, and cloud audit logs for the affected period.',
-    hu:'11:18 UTC-kor egy munkatárs bérszámfejtési témájú üzenetet jelent, amely egy megosztott dokumentum megtekintésére kéri. Az e-mail naplója több címzetthez történt kézbesítést mutat. A SOC rendelkezésére állnak az e-mail-, identitás-, postaláda- és felhőnaplók.'},
-  context:{en:'Northbridge Components · Payroll team · No payroll document review was scheduled. Mail gateway identifies sender payroll-review@northbridge-payroll.example as outside the organization.',
-    hu:'Northbridge Components · Bérszámfejtési csoport · Nem volt betervezve bérszámfejtési dokumentum-felülvizsgálat. Az e-mail átjáró a payroll-review@northbridge-payroll.example feladót szervezeten kívüliként azonosítja.'},
-  severity:{en:'HIGH',
-    hu:'MAGAS'},
-  sourceList:'MAIL · IDENTITY · MAILBOX · CLOUD',
-  count:900,
-  start:'2026-11-20T11:00:00Z',
-  step:2,
-  noiseSeed:311,
-  correctDecision:'escalate',
-  dispositionReason:{en:'Escalate as a confirmed phishing-led account compromise. Revoke active sessions, remove the mailbox rule, contact the affected employee, and review the downloaded payroll files and recipients.',
-    hu:'Eszkaláld megerősített adathalászattal induló fiókkompromittálódásként. Vond vissza az aktív munkameneteket, töröld a postaláda-szabályt, keresd meg az érintett munkatársat, és vizsgáld át a letöltött bérfájlokat és címzetteket.'},
-  fixed:{310:'2026-11-20T11:10:20Z | MAIL | MESSAGE_DELIVERED | message=MSG-88 | sender=payroll-review@northbridge-payroll.example | recipients=s.ward,r.chen,m.ali | subject=Payroll document review',
-    337:'2026-11-20T11:11:14Z | MAIL | LINK_CLICK | user=s.ward | message=MSG-88 | device=FIN-LT-044 | url=payroll-review.example/secure',
-    345:'2026-11-20T11:11:30Z | IDENTITY | SIGN_IN_SUCCESS | user=s.ward | ip=203.0.113.48 | device=unregistered | session=S-204 | risk=new_device',
-    352:'2026-11-20T11:11:44Z | MAILBOX | RULE_CREATED | user=s.ward | session=S-204 | rule=Payroll-Archive | forward_to=archive@northbridge-payroll.example | action=forward',
-    366:'2026-11-20T11:12:12Z | CLOUD | FILE_DOWNLOAD | user=s.ward | session=S-204 | resource=Payroll/November | file_count=4 | bytes=7281040',
-    390:'2026-11-20T11:13:00Z | EDR | ALERT | device=FIN-LT-044 | user=s.ward | process=browser.exe | indicator=credential_prompt | severity=medium'},
-  questions:[
-  {en:'Which employees received message MSG-88?',
-    hu:'Mely munkatársak kapták meg az MSG-88 üzenetet?',
-    answer:'three-recipients',
-    evidence:['E310'],
-    options:[['three-recipients',
-    's.ward, r.chen, and m.ali',
-    's.ward, r.chen és m.ali'],
-    ['one-recipient',
-    'Only s.ward',
-    'Csak s.ward'],
-    ['admins',
-    'Three administrator accounts',
-    'Három rendszergazdai fiók'],
-    ['unknown',
-    'The mail log does not list recipients',
-    'Az e-mail naplója nem sorolja fel a címzetteket']]},
-  
-  {en:'Who clicked the link in the message?',
-    hu:'Ki kattintott az üzenetben lévő hivatkozásra?',
-    answer:'s-ward',
-    evidence:['E337'],
-    options:[['s-ward',
-    's.ward on device FIN-LT-044',
-    's.ward a FIN-LT-044 eszközön'],
-    ['r-chen',
-    'r.chen on a mobile device',
-    'r.chen egy mobileszközön'],
-    ['all-three',
-    'All three recipients clicked it',
-    'Mindhárom címzett rákattintott'],
-    ['no-click',
-    'No recipient clicked the link',
-    'Egyik címzett sem kattintott']]},
-  
-  {en:'Which post-click account changes are recorded?',
-    hu:'Milyen fióktevékenységeket rögzítettek a kattintás után?',
-    answer:'login-rule',
-    evidence:['E345',
-    'E352'],
-    options:[['login-rule',
-    'A new-device sign-in followed by a mailbox forwarding rule',
-    'Új eszközről történő belépés, majd postaláda-továbbítási szabály létrehozása'],
-    ['mfa-deny',
-    'An MFA denial followed by a blocked sign-in',
-    'MFA-elutasítás, majd blokkolt bejelentkezés'],
-    ['password-reset',
-    'A password reset with no new sign-in',
-    'Jelszó-visszaállítás új bejelentkezés nélkül'],
-    ['none',
-    'No account activity followed the click',
-    'A kattintás után nem történt fióktevékenység']]},
-  
-  {en:'What sensitive data activity is linked to session S-204?',
-    hu:'Milyen érzékeny adataktivitás kapcsolódik az S-204 munkamenethez?',
-    answer:'four-payroll',
-    evidence:['E366'],
-    options:[['four-payroll',
-    'Four files were downloaded from the November Payroll folder',
-    'Négy fájlt töltöttek le a novemberi bérszámfejtési mappából'],
-    ['all-mail',
-    'The entire mailbox was exported',
-    'A teljes postaládát exportálták'],
-    ['backup',
-    'The scheduled backup copied payroll files',
-    'A tervezett mentés bérszámfejtési fájlokat másolt'],
-    ['none',
-    'No cloud file activity is recorded',
-    'Nem rögzítettek felhőben végzett fájlműveletet']]}
- ]}
-];
+            {
+              en: 'What can the cloud log establish about the downloaded files?',
+              hu: 'Mit állapíthat meg a felhőnapló a letöltött fájlokról?',
+              answer: 'download-only',
+              evidence: ['E141'],
+              options: [
+                [
+                  'download-only',
+                  'It records the download, but does not show what happened to the files afterward',
+                  'Rögzíti a letöltést, de nem mutatja meg, mi történt utána a fájlokkal',
+                ],
+                [
+                  'external-upload',
+                  'It proves the files were uploaded to an external server',
+                  'Bizonyítja, hogy a fájlokat külső szerverre töltötték fel',
+                ],
+                [
+                  'backup-dest',
+                  'It proves the files went to the approved backup host',
+                  'Bizonyítja, hogy a fájlok a jóváhagyott mentési gépre kerültek',
+                ],
+                ['deleted', 'It shows the files were deleted after download', 'A letöltés utáni törlést mutatja'],
+              ],
+            },
+          ],
+        },
 
-const sourceNames=['IDENTITY',
-'MFA',
-'CLOUD',
-'MAIL',
-'MAILBOX',
-'EDR',
-'BACKUP',
-'CHANGE'];
+        {
+          id: 'maintenance',
+          title: { en: 'The noisy credential rotation', hu: 'A zajos hitelesítőadat-csere' },
+          subtitle: {
+            en: 'Several failed service sign-ins trigger an alert during a planned maintenance window. Decide whether the activity is expected.',
+            hu: 'Több sikertelen szolgáltatásfiók-bejelentkezés riasztást vált ki egy tervezett karbantartási időablakban. Döntsd el, hogy a tevékenység várható volt-e.',
+          },
+          brief: {
+            en: 'At 10:08 UTC, identity monitoring flags repeated authentication failures from a backup host. The ticket mentions an approved credential rotation earlier that morning, but the on-call analyst has not yet matched the alert to the change record.',
+            hu: '10:08 UTC-kor az identitásfigyelő ismétlődő hitelesítési hibákat jelez egy mentési gépről. A jegy egy aznap reggeli, jóváhagyott hitelesítőadat-cserét említ, de az ügyeletes elemző még nem kapcsolta össze a riasztást a változásnaplóval.',
+          },
+          context: {
+            en: 'Northbridge Components · Backup network · CHG-204 authorizes backup.svc credential rotation and the finance backup job from 10:05–10:15 UTC on host 10.20.4.12.',
+            hu: 'Northbridge Components · Mentési hálózat · A CHG-204 engedélyezi a backup.svc hitelesítőadat-cseréjét és a pénzügyi mentést 10:05–10:15 UTC között a 10.20.4.12 gépen.',
+          },
+          severity: { en: 'MEDIUM', hu: 'KÖZEPES' },
+          sourceList: 'IDENTITY · CHANGE · BACKUP',
+          count: 620,
+          start: '2026-11-20T10:00:00Z',
+          step: 2,
+          noiseSeed: 209,
+          correctDecision: 'close',
+          dispositionReason: {
+            en: 'The failures align with the approved rotation and the service recovers with the new credential during the authorized window. Close as expected change activity and retain the change reference.',
+            hu: 'A hibák megfelelnek a jóváhagyott cserének, majd a szolgáltatás az új hitelesítőadattal helyreáll az engedélyezett időablakban. Zárd le várható változásként, és rögzítsd a változásazonosítót.',
+          },
+          fixed: {
+            40: '2026-11-20T10:01:20Z | CHANGE | CHANGE_APPROVED | change=CHG-204 | owner=IT-Ops | window=10:05-10:15Z | systems=backup.svc,10.20.4.12',
+            214: '2026-11-20T10:07:08Z | IDENTITY | AUTH_FAILURE | user=backup.svc | host=10.20.4.12 | reason=stale_credential | change=CHG-204',
+            215: '2026-11-20T10:07:10Z | IDENTITY | AUTH_FAILURE | user=backup.svc | host=10.20.4.12 | reason=stale_credential | change=CHG-204',
+            216: '2026-11-20T10:07:12Z | IDENTITY | AUTH_SUCCESS | user=backup.svc | host=10.20.4.12 | credential=v43 | change=CHG-204',
+            233: '2026-11-20T10:07:46Z | BACKUP | JOB_STARTED | user=backup.svc | host=10.20.4.12 | job=finance-snapshot | change=CHG-204',
+            260: '2026-11-20T10:08:40Z | BACKUP | TRANSFER_COMPLETE | user=backup.svc | host=10.20.4.12 | dest=backup-vault-02.internal | bytes=99123204 | change=CHG-204',
+            312: '2026-11-20T10:10:24Z | BACKUP | JOB_COMPLETE | user=backup.svc | host=10.20.4.12 | status=success | change=CHG-204',
+          },
+          questions: [
+            {
+              en: 'Which identity generated the authentication failures?',
+              hu: 'Melyik identitásnál jelentkeztek a hitelesítési hibák?',
+              answer: 'backup-svc',
+              evidence: ['E214', 'E215', 'E216'],
+              options: [
+                ['backup-svc', 'backup.svc on host 10.20.4.12', 'backup.svc a 10.20.4.12 gépen'],
+                ['kata', 'kata.b from an unregistered device', 'kata.b egy nem regisztrált eszközről'],
+                ['finance-user', 'A finance employee on a laptop', 'Egy pénzügyi munkatárs laptopról'],
+                ['admin', 'A privileged administrator account', 'Egy emelt jogosultságú rendszergazdai fiók'],
+              ],
+            },
 
-const accountNames=['mira.d',
-'alex.t',
-'r.chen',
-'m.ali',
-'j.patel',
-'l.wong',
-'s.ward',
-'backup.svc',
-'svc.hr-sync',
-'helpdesk.2'];
+            {
+              en: 'What explains the failed attempts and recovery?',
+              hu: 'Mi magyarázza a sikertelen kísérleteket és a helyreállást?',
+              answer: 'stale-v43',
+              evidence: ['E214', 'E215', 'E216'],
+              options: [
+                [
+                  'stale-v43',
+                  'The service retried a stale credential, then authenticated with credential v43',
+                  'A szolgáltatás régi hitelesítőadattal próbálkozott, majd a v43 adatokkal sikeresen belépett',
+                ],
+                [
+                  'password-spray',
+                  'Many unrelated accounts were targeted in a password spray',
+                  'Jelszószórás több, egymástól független fiók ellen',
+                ],
+                [
+                  'mfa-fatigue',
+                  'An employee approved an unexpected MFA prompt',
+                  'Egy munkatárs jóváhagyott egy váratlan MFA-kérést',
+                ],
+                [
+                  'unknown',
+                  'The logs show failures but no later successful authentication',
+                  'A napló hibákat mutat, későbbi sikeres belépést nem',
+                ],
+              ],
+            },
 
-const actions=['SIGN_IN_SUCCESS',
-'MFA_APPROVED',
-'TOKEN_REFRESH',
-'FILE_VIEW',
-'FILE_UPDATE',
-'MAIL_DELIVERED',
-'PROCESS_START',
-'AUTH_SUCCESS',
-'AUTH_FAILURE',
-'POLICY_CHECK'];
+            {
+              en: 'How does the activity relate to change CHG-204?',
+              hu: 'Hogyan kapcsolódik a tevékenység a CHG-204 változáshoz?',
+              answer: 'approved-window',
+              evidence: ['E040', 'E214', 'E233'],
+              options: [
+                [
+                  'approved-window',
+                  'The change authorizes this host and service during the observed window',
+                  'A változás az észlelt időablakban engedélyezi ezt a gépet és szolgáltatást',
+                ],
+                [
+                  'out-of-scope',
+                  'The activity is outside the approved systems and time window',
+                  'A tevékenység kívül esik a jóváhagyott rendszereken és időablakon',
+                ],
+                ['unapproved', 'No approved change record exists', 'Nincs jóváhagyott változásbejegyzés'],
+                [
+                  'unrelated',
+                  'The change concerns a different user and system',
+                  'A változás másik felhasználóra és rendszerre vonatkozik',
+                ],
+              ],
+            },
 
-let lang='en',
-currentCase=caseSpecs[0],
-logs=[],
-selected=new Set(),
-answers={},
-citations={},
-submitted=false,
-decision='',
-started=false,
-startTime=0,
-timerInterval=null,
-team='';
+            {
+              en: 'Where did the backup transfer go?',
+              hu: 'Hová került a mentési adatátvitel?',
+              answer: 'internal-vault',
+              evidence: ['E260', 'E312'],
+              options: [
+                [
+                  'internal-vault',
+                  'To the internal backup vault, then the job completed successfully',
+                  'A belső mentési tárhelyre, majd a feladat sikeresen befejeződött',
+                ],
+                [
+                  'public-cloud',
+                  'To an unapproved public file-sharing service',
+                  'Egy nem engedélyezett nyilvános fájlmegosztóra',
+                ],
+                ['finance-user', 'To the finance employee’s workstation', 'A pénzügyi munkatárs munkaállomására'],
+                [
+                  'unknown',
+                  'The logs do not record a transfer destination',
+                  'A napló nem rögzíti az adatátvitel célját',
+                ],
+              ],
+            },
+          ],
+        },
 
-const el=(id)=>document.getElementById(id);
-const tr=(key)=>strings[lang][key];
-const localized=(v)=>typeof v==='string'?v:v[lang];
+        {
+          id: 'phishing',
+          title: { en: 'The payroll message', hu: 'A bérszámfejtési üzenet' },
+          subtitle: {
+            en: 'A suspicious payroll email reached several employees. Trace the interaction and determine what the SOC must contain.',
+            hu: 'Egy gyanús bérszámfejtési e-mail több munkatárshoz is eljutott. Kövesd végig az interakciót, és döntsd el, mit kell a SOC-nak megfékeznie.',
+          },
+          brief: {
+            en: 'At 11:18 UTC, an employee reports a payroll-themed message asking them to review a shared document. Mail telemetry shows delivery to several people. The SOC has mail, identity, mailbox, and cloud audit logs for the affected period.',
+            hu: '11:18 UTC-kor egy munkatárs bérszámfejtési témájú üzenetet jelent, amely egy megosztott dokumentum megtekintésére kéri. Az e-mail naplója több címzetthez történt kézbesítést mutat. A SOC rendelkezésére állnak az e-mail-, identitás-, postaláda- és felhőnaplók.',
+          },
+          context: {
+            en: 'Northbridge Components · Payroll team · No payroll document review was scheduled. Mail gateway identifies sender payroll-review@northbridge-payroll.example as outside the organization.',
+            hu: 'Northbridge Components · Bérszámfejtési csoport · Nem volt betervezve bérszámfejtési dokumentum-felülvizsgálat. Az e-mail átjáró a payroll-review@northbridge-payroll.example feladót szervezeten kívüliként azonosítja.',
+          },
+          severity: { en: 'HIGH', hu: 'MAGAS' },
+          sourceList: 'MAIL · IDENTITY · MAILBOX · CLOUD',
+          count: 900,
+          start: '2026-11-20T11:00:00Z',
+          step: 2,
+          noiseSeed: 311,
+          correctDecision: 'escalate',
+          dispositionReason: {
+            en: 'Escalate as a suspected account compromise following a phishing message. Revoke active sessions, remove the mailbox rule, contact the affected employee, and review the downloaded payroll files and recipients.',
+            hu: 'Eszkaláld adathalászatot követő feltételezett fiókkompromittálódásként. Vond vissza az aktív munkameneteket, töröld a postaláda-szabályt, keresd meg az érintett munkatársat, és vizsgáld át a letöltött bérfájlokat és címzetteket.',
+          },
+          fixed: {
+            310: '2026-11-20T11:10:20Z | MAIL | MESSAGE_DELIVERED | message=MSG-88 | sender=payroll-review@northbridge-payroll.example | recipients=s.ward,r.chen,m.ali | subject=Payroll document review',
+            337: '2026-11-20T11:11:14Z | MAIL | LINK_CLICK | user=s.ward | message=MSG-88 | device=FIN-LT-044 | url=payroll-review.example/secure',
+            345: '2026-11-20T11:11:30Z | IDENTITY | SIGN_IN_SUCCESS | user=s.ward | ip=203.0.113.48 | device=unregistered | session=S-204 | risk=new_device',
+            352: '2026-11-20T11:11:44Z | MAILBOX | RULE_CREATED | user=s.ward | session=S-204 | rule=Payroll-Archive | forward_to=archive@northbridge-payroll.example | action=forward',
+            366: '2026-11-20T11:12:12Z | CLOUD | FILE_DOWNLOAD | user=s.ward | session=S-204 | resource=Payroll/November | file_count=4 | bytes=7281040',
+            390: '2026-11-20T11:13:00Z | EDR | ALERT | device=FIN-LT-044 | user=s.ward | process=browser.exe | indicator=credential_prompt | severity=medium',
+          },
+          questions: [
+            {
+              en: 'Which employees received message MSG-88?',
+              hu: 'Mely munkatársak kapták meg az MSG-88 üzenetet?',
+              answer: 'three-recipients',
+              evidence: ['E310'],
+              options: [
+                ['three-recipients', 's.ward, r.chen, and m.ali', 's.ward, r.chen és m.ali'],
+                ['one-recipient', 'Only s.ward', 'Csak s.ward'],
+                ['admins', 'Three administrator accounts', 'Három rendszergazdai fiók'],
+                [
+                  'unknown',
+                  'The mail log does not list recipients',
+                  'Az e-mail naplója nem sorolja fel a címzetteket',
+                ],
+              ],
+            },
 
-function seeded(seed){let n=seed;
-  return function(){n=(Math.imul(n,
-    1664525)+1013904223)>>>0;
-    return n/4294967296}}
-function makeLogs(spec){const rand=seeded(spec.noiseSeed),
-  fixed=spec.fixed;
-  const start=Date.parse(spec.start);
-  let rows=[];
-  for(let i=1;
-  i<=spec.count;
-  i++){let stamp=new Date(start+(i-1)*spec.step*1000).toISOString();
-    let line=fixed[i]||null;
-    if(!line){const src=sourceNames[Math.floor(rand()*sourceNames.length)],
-      user=accountNames[Math.floor(rand()*accountNames.length)],
-      act=actions[Math.floor(rand()*actions.length)],
-      host='10.20.'+(1+Math.floor(rand()*8))+'.'+(10+Math.floor(rand()*100)),
-      ip=(rand()<.5?'10.20.':'203.0.113.')+(rand()<.5?Math.floor(rand()*200):Math.floor(rand()*200)),
-      object=['Finance/forecast.xlsx',
-      'Payroll/benefits.csv',
-      'HR/roster.csv',
-      'Engineering/build.log',
-      'Shared/policies.docx'][Math.floor(rand()*5)],
-      session='S-'+(100+Math.floor(rand()*800));
-      line=stamp+' | '+src+' | '+act+' | user='+user+' | ip='+ip+' | host='+host+' | object='+object+' | session='+session+' | result='+(rand()<.93?'success':'denied')}rows.push({id:'E'+String(i).padStart(3,
-      '0'),
-      line:line,
-      key:!!fixed[i],
-      source:line.split(' | ')[1]||'OTHER'})}return rows}
-function renderNav(){el('caseNav').innerHTML=caseSpecs.map((c,
-  i)=>'<button type="button" class="case-button '+(currentCase.id===c.id?'active':'')+'" data-case="'+c.id+'"><span class="case-no">0'+(i+1)+'</span><span><span class="case-name">'+localized(c.title)+'</span><span class="case-level">'+strings[lang].caseLevel[i]+' · '+c.count+' '+tr('records')+'</span></span><span class="case-status" id="status-'+c.id+'"></span></button>').join('');
-  document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',
-  ()=>switchCase(b.dataset.case)))}
-function renderStatic(){document.documentElement.lang=lang;
-  document.querySelectorAll('[data-i]').forEach(n=>n.textContent=tr(n.dataset.i));
-  el('langEn').classList.toggle('active',
-  lang==='en');
-  el('langHu').classList.toggle('active',
-  lang==='hu');
-  el('startShift').textContent=started?(lang==='en'?'Shift active':'Műszak aktív'):tr('begin');
-  el('logSearch').placeholder=lang==='en'?'Search events, IDs, users, IPs…':'Esemény, azonosító, felhasználó, IP…';
-  el('sourceFilter').innerHTML='<option value="">'+tr('filterAll')+'</option>'+Array.from(new Set(logs.map(x=>x.source))).sort().map(s=>'<option>'+s+'</option>').join('');
-  el('copySelected').textContent=tr('copySelected');
-  el('submitCase').textContent=tr('submitCase');
-  el('resetCase').textContent=tr('resetCase');
-  el('teamName').placeholder=tr('teamPlaceholder');
-  el('cancelStart').textContent=tr('cancel');
-  el('confirmStart').textContent=tr('begin');
-  el('handoffText').placeholder=tr('handoffPlaceholder');
-  el('verifyText').placeholder=tr('verifyPlaceholder');
-  renderNav();
-  renderCase();
-  renderQuestions();
-  renderDecision();
-  updateScore();
-  renderLogs();
-  updateTimer()}
-function renderCase(){el('caseTitle').textContent=localized(currentCase.title);
-  el('caseSubtitle').textContent=localized(currentCase.subtitle);
-  el('caseBrief').textContent=localized(currentCase.brief);
-  el('caseContext').textContent=localized(currentCase.context);
-  el('logCount').textContent=currentCase.count+' '+tr('records');
-  document.querySelector('.alert-chip').lastElementChild.textContent=tr('alertOpen');
-  const header=document.querySelector('.mast .alert-chip');
-  header.setAttribute('aria-label',
-  tr('alertLabel')+' '+localized(currentCase.severity));
-  const p=header.querySelector('span:last-child');
-  p.textContent=tr('alertLabel')+' · '+localized(currentCase.severity);
-  el('sourceFilter').innerHTML='<option value="">'+tr('filterAll')+'</option>'+Array.from(new Set(logs.map(x=>x.source))).sort().map(s=>'<option>'+s+'</option>').join('')}
-function renderQuestions(){const host=el('questions');
-  host.innerHTML=currentCase.questions.map((q,
-  i)=>'<div class="question" data-question="'+i+'"><div class="question-title"><span class="q-number">0'+(i+1)+'</span><span>'+localized(q)+'</span></div><div class="options">'+q.options.map(o=>'<label class="option"><input type="radio" name="q'+i+'" value="'+o[0]+'" '+(answers['q'+i]===o[0]?'checked':'')+'><span>'+escapeHtml(o[lang==='en'?1:2]||o[1])+'</span></label>').join('')+'</div><div class="cite-wrap"><label for="cite'+i+'">'+(lang==='en'?'EVENT IDS':'ESEMÉNYAZONOSÍTÓK')+'</label><input class="cite-input" id="cite'+i+'" type="text" placeholder="'+tr('citePlaceholder')+'" value="'+escapeHtml(citations[i]||'')+'" autocomplete="off"><span class="cite-result" id="cite-result-'+i+'"></span></div></div>').join('');
-  host.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',
-  e=>{answers[e.target.name]=e.target.value}));
-  host.querySelectorAll('.cite-input').forEach((input,
-  i)=>input.addEventListener('input',
-  ()=>{citations[i]=input.value}))}
-function renderDecision(){const opts=tr('decisionOptions');
-  const values=['close',
-  'monitor',
-  'escalate'];
-  el('decisionOptions').innerHTML=opts.map((name,
-  i)=>'<button type="button" class="decision-option '+(decision===values[i]?'active':'')+'" data-decision="'+values[i]+'">'+name+'</button>').join('');
-  document.querySelectorAll('[data-decision]').forEach(b=>b.addEventListener('click',
-  ()=>{decision=b.dataset.decision;
-    renderDecision()}))}
-function renderLogs(){const query=el('logSearch').value.trim().toLowerCase(),
-  source=el('sourceFilter').value;
-  const filtered=logs.filter(x=>(!source||x.source===source)&&(!query||(x.id+' '+x.line).toLowerCase().includes(query)));
-  el('shownCount').textContent=tr('logCounter')+' '+filtered.length+' / '+logs.length;
-  el('logRows').innerHTML=filtered.length?filtered.map(x=>'<div class="log-row '+(selected.has(x.id)?'selected ':'')+(x.key?'key':'')+'" role="listitem" data-id="'+x.id+'" tabindex="0"><span class="event-id mono">'+x.id+'</span><span class="log-line mono">'+escapeHtml(x.line).replace(/\| ([A-Z_]+) \|/g,
-  '| <span class="source">$1</span> |').replace(/\| ([A-Z][A-Z_]+) \|/g,
-  '| <span class="action">$1</span> |')+'</span></div>').join(''):'<div class="log-empty">'+tr('noLogs')+'</div>';
-  el('logRows').querySelectorAll('.log-row').forEach(row=>{const toggle=()=>{const id=row.dataset.id;
-      if(selected.has(id))selected.delete(id);
-      else selected.add(id);
-      row.classList.toggle('selected',
-      selected.has(id))};
-    row.addEventListener('click',
-    toggle);
-    row.addEventListener('keydown',
-    e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();
-        toggle()}})})}
-function escapeHtml(s){return s.replace(/[&<>"']/g,
-  c=>({'&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'}[c]))}
-function switchCase(id){const next=caseSpecs.find(c=>c.id===id);
-  if(!next)return;
-  currentCase=next;
-  logs=makeLogs(currentCase);
-  selected.clear();
-  answers={};
-  citations={};
-  decision='';
-  submitted=false;
-  el('logSearch').value='';
-  el('sourceFilter').value='';
-  el('handoffText').value='';
-  el('verifyText').value='';
-  renderCase();
-  renderQuestions();
-  renderDecision();
-  renderNav();
-  renderLogs();
-  el('feedback').classList.remove('show');
-  el('submitCase').disabled=false;
-  el('submitCase').textContent=tr('submitCase');
-  updateScore()}
-function setLang(next){if(lang===next)return;
-  lang=next;
-  renderStatic()}
-function updateScore(){const key='socshift-score-'+currentCase.id;
-  const val=localStorage.getItem(key);
-  el('bestScoreValue').textContent=val===null?'—':val;
-  caseSpecs.forEach(c=>{const s=localStorage.getItem('socshift-score-'+c.id);
-    const node=document.getElementById('status-'+c.id);
-    if(node)node.textContent=s===null?'':s+'%'});
-  const label=el('bestScoreValue').parentElement;
-  label.setAttribute('aria-label',
-  tr('bestScore'))}
-function buildBrief(){return localized(currentCase.title)+'\n'+localized(currentCase.brief)+'\n'+localized(currentCase.context)+'\n'+tr('sourceLabel')+': '+currentCase.sourceList+'\n'+tr('severity')+': '+localized(currentCase.severity)}
-function starterPacket(includeLogs){let text=tr('promptRole')+'\n'+tr('promptTask')+'\n\n'+tr('promptBrief')+':\n'+buildBrief();
-  if(includeLogs)text+='\n\n'+tr('promptLogs')+':\n'+logs.map(x=>x.id+' '+x.line).join('\n');
-  return text}
-async function copyText(text){try{await navigator.clipboard.writeText(text);
-    showToast(tr('copied'))}catch(e){const area=document.createElement('textarea');
-    area.value=text;
-    area.style.position='fixed';
-    area.style.opacity='0';
-    document.body.appendChild(area);
-    area.select();
-    try{document.execCommand('copy');
-      showToast(tr('copied'))}catch(_){showToast(tr('copyFailed'))}area.remove()}}
-let toastTimeout;
-function showToast(msg){const t=el('toast');
-  t.textContent=msg;
-  t.classList.add('show');
-  clearTimeout(toastTimeout);
-  toastTimeout=setTimeout(()=>t.classList.remove('show'),
-  2200)}
-function idsFromInput(s){return new Set((s.toUpperCase().match(/E\d{3}/g)||[]))}
-function submit(){const handoff=el('handoffText').value.trim();
-  if(handoff.length<25){el('handoffText').focus();
-    showToast(tr('handoffMissing'));
-    return}let answerPoints=0,
-  evidencePoints=0,
-  reviewItems=[];
-  const citationWeight=35/currentCase.questions.length,
-  answerWeight=40/currentCase.questions.length;
-  currentCase.questions.forEach((q,
-  i)=>{const selectedAnswer=answers['q'+i]||'',
-    correct=selectedAnswer===q.answer;
-    let cite=idsFromInput(el('cite'+i).value),
-    found=q.evidence.filter(id=>cite.has(id)),
-    ratio=q.evidence.length?found.length/q.evidence.length:0;
-    if(correct)answerPoints+=answerWeight;
-    evidencePoints+=citationWeight*ratio;
-    let optLabels=q.options.map(o=>({id:o[0],
-      label:o[lang==='en'?1:2]||o[1]}));
-    reviewItems.push({correct,
-      ratio,
-      found,
-      expected:q.evidence,
-      correctText:optLabels.find(o=>o.id===q.answer).label,
-      answerText:(optLabels.find(o=>o.id===selectedAnswer)||{}).label||'—'})});
-  const decisionPoints=decision===currentCase.correctDecision?15:0;
-  const verifyText=el('verifyText').value.trim(),
-  hasEventReference=idsFromInput(verifyText).size>0;
-  const verificationPoints=verifyText.length>=45&&hasEventReference?10:verifyText.length>=25?5:0;
-  let total=Math.round(answerPoints+evidencePoints+decisionPoints+verificationPoints);
-  const storageKey='socshift-score-'+currentCase.id;
-  const best=Number(localStorage.getItem(storageKey)||0);
-  if(total>best)localStorage.setItem(storageKey,
-  String(total));
-  submitted=true;
-  const c=tr('decisionOptions');
-  const decisionLabel={close:c[0],
-    monitor:c[1],
-    escalate:c[2]}[decision]||'—';
-  let reviewHtml=reviewItems.map((r,
-  i)=>'<div class="feedback-item"><b>0'+(i+1)+'.</b> '+(r.correct?'<span style="color:var(--green)">'+tr('right')+'</span>':'<span style="color:var(--amber)">'+tr('review')+'</span>')+' · '+(r.ratio===1?tr('right'):r.ratio>0?tr('partial'):tr('noEvidence'))+' ('+r.found.length+'/'+r.expected.length+' IDs)<div style="color:#849681;margin-top:2px">'+tr('needed')+': '+r.expected.join(', ')+' · '+tr('keyTitle')+': '+escapeHtml(r.correctText)+'</div></div>').join('');
-  let verdict=decision===currentCase.correctDecision?tr('decisionCorrect'):tr('decisionWrong');
-  let verifyLabel=verificationPoints===10?tr('verificationGood'):tr('verificationPartial');
-  el('feedback').innerHTML='<div class="feedback-top"><h3>'+tr('caseSubmitted')+'</h3><span class="feedback-score">'+total+' / 100</span></div><p>'+tr('scoreLabel')+' '+total+' / 100 · '+(team||tr('noTeam'))+' · '+tr('startedLabel')+' '+formatElapsed()+'</p><div class="feedback-list"><div class="feedback-item"><b>'+tr('answerScore')+'</b> '+Math.round(answerPoints)+' / 40</div><div class="feedback-item"><b>'+tr('evidenceScore')+'</b> '+Math.round(evidencePoints)+' / 35</div><div class="feedback-item"><b>'+tr('decisionScore')+'</b> '+decisionPoints+' / 15 · '+escapeHtml(decisionLabel)+' · '+verdict+'</div><div class="feedback-item"><b>'+tr('verificationScore')+'</b> '+verificationPoints+' / 10 · '+verifyLabel+'</div></div><details class="reveal"><summary>'+tr('answerKey')+' · '+tr('keyTitle')+'</summary><p>'+escapeHtml(localized(currentCase.dispositionReason))+'</p><div class="feedback-list">'+reviewHtml+'</div></details>';el('feedback').classList.add('show');el('feedback').scrollIntoView({behavior:'smooth',block:'nearest'});el('submitCase').textContent=lang==='en'?'Submitted':'Beküldve';el('submitCase').disabled=true;updateScore();showToast(tr('caseSaved'))}
-function formatElapsed(){if(!started)return'00:00';const seconds=Math.floor((Date.now()-startTime)/1000);return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
-function updateTimer(){el('timer').textContent=formatElapsed()}
-function start(){team=el('teamName').value.trim()||tr('noTeam');started=true;startTime=Date.now();el('startModal').classList.remove('show');el('startShift').textContent=lang==='en'?'Shift active':'Műszak aktív';el('startShift').disabled=true;clearInterval(timerInterval);timerInterval=setInterval(updateTimer,1000);showToast(tr('started'))}
-function reset(){switchCase(currentCase.id);el('submitCase').disabled=false;el('submitCase').textContent=tr('submitCase')}
-el('langEn').addEventListener('click',()=>setLang('en'));el('langHu').addEventListener('click',()=>setLang('hu'));
-el('logSearch').addEventListener('input',renderLogs);el('sourceFilter').addEventListener('change',renderLogs);
-el('copyPrompt').addEventListener('click',()=>copyText(starterPacket(false)));el('copyBrief').addEventListener('click',()=>copyText(buildBrief()));el('copyAll').addEventListener('click',()=>{showToast(tr('fullPacket'));copyText(tr('promptLogs')+':\n'+logs.map(x=>x.id+' '+x.line).join('\n'))});el('copySelected').addEventListener('click',()=>{const rows=logs.filter(x=>selected.has(x.id));copyText(rows.length?rows.map(x=>x.id+' '+x.line).join('\n'):tr('selectedPacket'))});
-el('submitCase').addEventListener('click',submit);el('resetCase').addEventListener('click',reset);el('startShift').addEventListener('click',()=>{if(started)return;el('startModal').classList.add('show');el('teamName').focus()});el('confirmStart').addEventListener('click',start);el('cancelStart').addEventListener('click',()=>el('startModal').classList.remove('show'));el('teamName').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
-currentCase=caseSpecs[0];logs=makeLogs(currentCase);renderStatic();if(!localStorage.getItem('socshift-started')){el('startModal').classList.add('show')}else{started=true;team=localStorage.getItem('socshift-team')||'';startTime=Date.now();el('startShift').disabled=true;el('startShift').textContent=lang==='en'?'Shift active':'Műszak aktív';timerInterval=setInterval(updateTimer,1000)}
-el('confirmStart').addEventListener('click',()=>{localStorage.setItem('socshift-started','1');localStorage.setItem('socshift-team',team)});
-</script>
-</body>
+            {
+              en: 'Who clicked the link in the message?',
+              hu: 'Ki kattintott az üzenetben lévő hivatkozásra?',
+              answer: 's-ward',
+              evidence: ['E337'],
+              options: [
+                ['s-ward', 's.ward on device FIN-LT-044', 's.ward a FIN-LT-044 eszközön'],
+                ['r-chen', 'r.chen on a mobile device', 'r.chen egy mobileszközön'],
+                ['all-three', 'All three recipients clicked it', 'Mindhárom címzett rákattintott'],
+                ['no-click', 'No recipient clicked the link', 'Egyik címzett sem kattintott'],
+              ],
+            },
+
+            {
+              en: 'Which post-click account changes are recorded?',
+              hu: 'Milyen fióktevékenységeket rögzítettek a kattintás után?',
+              answer: 'login-rule',
+              evidence: ['E345', 'E352'],
+              options: [
+                [
+                  'login-rule',
+                  'A new-device sign-in followed by a mailbox forwarding rule',
+                  'Új eszközről történő belépés, majd postaláda-továbbítási szabály létrehozása',
+                ],
+                [
+                  'mfa-deny',
+                  'An MFA denial followed by a blocked sign-in',
+                  'MFA-elutasítás, majd blokkolt bejelentkezés',
+                ],
+                [
+                  'password-reset',
+                  'A password reset with no new sign-in',
+                  'Jelszó-visszaállítás új bejelentkezés nélkül',
+                ],
+                ['none', 'No account activity followed the click', 'A kattintás után nem történt fióktevékenység'],
+              ],
+            },
+
+            {
+              en: 'What sensitive data activity is linked to session S-204?',
+              hu: 'Milyen érzékeny adataktivitás kapcsolódik az S-204 munkamenethez?',
+              answer: 'four-payroll',
+              evidence: ['E366'],
+              options: [
+                [
+                  'four-payroll',
+                  'Four files were downloaded from the November Payroll folder',
+                  'Négy fájlt töltöttek le a novemberi bérszámfejtési mappából',
+                ],
+                ['all-mail', 'The entire mailbox was exported', 'A teljes postaládát exportálták'],
+                [
+                  'backup',
+                  'The scheduled backup copied payroll files',
+                  'A tervezett mentés bérszámfejtési fájlokat másolt',
+                ],
+                ['none', 'No cloud file activity is recorded', 'Nem rögzítettek felhőben végzett fájlműveletet'],
+              ],
+            },
+          ],
+        },
+      ];
+
+      // Each question specifies the minimum set of records to establish its finding.
+      // Nested lists are interchangeable sources for ONE part of the proof.
+      const [login, rotation, payroll] = caseSpecs;
+      function question(en, hu, options, evidence) {
+        return { en, hu, options: options.map(([en, hu], i) => [String(i), en, hu]), answer: '0', evidence };
+      }
+      const transfer = {
+        id: 'transfer',
+        title: pair('The stalled export', 'Az elakadt exportálás'),
+        subtitle: pair(
+          'A scheduled export is running late. Find out what was actually delivered.',
+          'Késik az ütemezett exportálás. Mi érkezett meg ténylegesen?',
+        ),
+        brief: pair(
+          'At 18:14 UTC, dispatch reports a missing receipt for a shipment manifest. The log snapshot ends at 18:15. Check the destination, retry and receipt separately.',
+          '18:14 UTC-kor a diszpécser jelzi, hogy még nincs visszaigazolás a szállítmányjegyzékről. A napló 18:15-ig tart. Külön ellenőrizd a célállomást, az újrapróbálkozást és az átvételt.',
+        ),
+        context: pair(
+          'Dispatch policy · Only partner-gw.example is approved. Close on signed receipt. Monitor an in-window retry. Escalate immediately for a different destination, or at 18:20 UTC if still unconfirmed.',
+          'Szállítási szabályzat · Csak a partner-gw.example engedélyezett. Aláírt átvételkor zárd le az ügyet. Az időablakon belüli ismétlést figyeld. Eltérő cél esetén azonnal eszkalálj, visszaigazolás hiányában 18:20 UTC-kor.',
+        ),
+        severity: pair('MEDIUM', 'KÖZEPES'),
+        count: 450,
+        start: '2026-11-20T18:00:00Z',
+        step: 2,
+        noiseSeed: 447,
+        correctDecision: 'monitor',
+        dispositionReason: pair(
+          'Check job EX-71 again at 18:20 UTC. The retry reached the approved gateway, but its queue acknowledgement is not a signed receipt. Escalate if the receipt is still missing at the deadline.',
+          '18:20 UTC-kor ellenőrizd újra az EX-71 feladatot. Az engedélyezett átjáró sorba állította a kérést, ez még nem aláírt átvétel. Ha a határidőig nem érkezik igazolás, eszkalálj.',
+        ),
+        fixed: {
+          55: '2026-11-20T18:01:50Z | CHANGE | EXPORT_APPROVED | job=EX-71 | user=dispatch.svc | dest=partner-gw.example | file=manifest.csv',
+          126: '2026-11-20T18:04:12Z | EXPORT | TRANSFER_TIMEOUT | job=EX-71 | attempt=1 | dest=partner-gw.example | bytes_sent=0',
+          208: '2026-11-20T18:06:56Z | GATEWAY | RECEIPT_SIGNED | job=EX-17 | file=labels.csv | dest=partner-gw.example',
+          319: '2026-11-20T18:10:38Z | EXPORT | RETRY_SENT | job=EX-71 | attempt=2 | dest=partner-gw.example | file=manifest.csv',
+          323: '2026-11-20T18:10:46Z | GATEWAY | QUEUED | job=EX-71 | attempt=2 | dest=partner-gw.example | queue=Q-31',
+          447: '2026-11-20T18:14:54Z | GATEWAY | RECEIPT_PENDING | job=EX-71 | queue=Q-31 | signed=false',
+        },
+        questions: [
+          question(
+            'Which approved job covers the manifest?',
+            'Melyik jóváhagyott feladat vonatkozik a jegyzékre?',
+            [
+              ['EX-71 · dispatch.svc', 'EX-71 · dispatch.svc'],
+              ['EX-17 · dispatch.svc', 'EX-17 · dispatch.svc'],
+              ['EX-71 · backup.svc', 'EX-71 · backup.svc'],
+              ['No approval', 'Nincs engedély'],
+            ],
+            ['E055'],
+          ),
+          question(
+            'What happened on the first attempt?',
+            'Mi történt az első próbálkozáskor?',
+            [
+              ['Timeout before any bytes were sent', 'Időtúllépés még az adatküldés előtt'],
+              ['Signed receipt', 'Aláírt átvétel'],
+              ['Sent to another host', 'Másik gépre küldték'],
+              ['Account disabled', 'Letiltott fiók'],
+            ],
+            ['E126'],
+          ),
+          question(
+            'Where did the retry go and how did the gateway respond?',
+            'Hová ment az ismételt küldés, és mit jelzett az átjáró?',
+            [
+              ['partner-gw.example queued EX-71', 'A partner-gw.example sorba állította az EX-71-et'],
+              ['An external mailbox received it', 'Külső postaláda kapta meg'],
+              ['The gateway rejected it', 'Az átjáró elutasította'],
+              ['No retry', 'Nem volt ismétlés'],
+            ],
+            ['E319', 'E323'],
+          ),
+          question(
+            'Compare the signed receipt with the latest status of the manifest.',
+            'Vesd össze az aláírt igazolást a jegyzék legutóbbi állapotával.',
+            [
+              ['EX-17 signed, EX-71 still pending', 'EX-17 aláírva, EX-71 még függőben'],
+              ['Both signed', 'Mindkettő aláírva'],
+              ['EX-71 signed, EX-17 pending', 'EX-71 aláírva, EX-17 függőben'],
+              ['Both failed', 'Mindkettő meghiúsult'],
+            ],
+            ['E208', 'E447'],
+          ),
+        ],
+      };
+      caseSpecs.push(transfer);
+      login.questions[0].evidence = [['E125', 'E126']];
+      rotation.questions[0].evidence = [['E214', 'E215']];
+      rotation.questions[2].evidence = ['E040', ['E214', 'E215', 'E216'], 'E233'];
+      Object.assign(
+        rotation.questions[2],
+        pair(
+          'Does CHG-204 cover both authentication and the job start?',
+          'A CHG-204 a hitelesítésre és a feladat indítására is kiterjed?',
+        ),
+      );
+      Object.assign(
+        rotation.questions[3],
+        pair(
+          'Where did the transfer go, and how did the job end?',
+          'Hová kerültek az adatok, és hogyan zárult a feladat?',
+        ),
+      );
+      Object.assign(
+        rotation.questions[1],
+        pair(
+          'Trace both failed attempts and the recovery.',
+          'Kövesd végig mindkét sikertelen próbálkozást és a helyreállást.',
+        ),
+      );
+      Object.assign(
+        payroll.questions[2],
+        pair(
+          'Which two account events share the new session?',
+          'Melyik két fiókesemény tartozik az új munkamenethez?',
+        ),
+      );
+      const claim = (en, hu, verdict, proof, why, miert) => ({
+        ...pair(en, hu),
+        verdict,
+        proof,
+        why: pair(why, miert),
+      });
+      login.claims = [
+        claim(
+          'The employee personally approved the push.',
+          'A munkatárs személyesen hagyta jóvá a kérést.',
+          'unknown',
+          'E126',
+          'The method is recorded. The person using it is unknown.',
+          'A módszert rögzítették, a jóváhagyó személye ismeretlen.',
+        ),
+        claim(
+          'The scheduled bulk read ran under kata.b.',
+          'Az ütemezett tömeges olvasást a kata.b fiók végezte.',
+          'false',
+          'E232',
+          'The bulk read names backup.svc.',
+          'A tömeges olvasásnál a backup.svc szerepel.',
+        ),
+        claim(
+          'The new device received session S-77.',
+          'Az új eszköz az S-77 munkamenetet kapta.',
+          'true',
+          'E127',
+          'The sign-in links the new device to S-77.',
+          'A belépés az új eszközt az S-77-hez köti.',
+        ),
+      ];
+      rotation.claims = [
+        claim(
+          'The change includes 10.20.4.12.',
+          'A változás a 10.20.4.12 gépre is kiterjed.',
+          'true',
+          'E040',
+          'The host is listed in the approval.',
+          'A gép szerepel a jóváhagyásban.',
+        ),
+        claim(
+          'A restore test passed after the job.',
+          'A feladat után sikeres volt a visszaállítási próba.',
+          'unknown',
+          'E312',
+          'Job completion does not document a restore test.',
+          'A mentés befejezése nem igazolja a visszaállítás tesztelését.',
+        ),
+        claim(
+          'The successful sign-in used credential v42.',
+          'A sikeres belépéskor a v42-es hitelesítőadatot használták.',
+          'false',
+          'E216',
+          'Authentication succeeded with v43.',
+          'A v43-mal sikerült a hitelesítés.',
+        ),
+      ];
+      payroll.claims = [
+        claim(
+          'The mailbox rule moved messages only to a local folder.',
+          'A szabály csak helyi mappába helyezte az üzeneteket.',
+          'false',
+          'E352',
+          'The rule specifies external forwarding.',
+          'A szabály külső továbbítást ír elő.',
+        ),
+        claim(
+          'FIN-LT-044 raised a credential prompt alert.',
+          'A FIN-LT-044 hitelesítő adatokat kérő ablakot jelzett.',
+          'true',
+          'E390',
+          'The endpoint recorded a prompt.',
+          'A végpont rögzítette a kérés megjelenését.',
+        ),
+        claim(
+          'The forwarding rule delivered exactly four messages.',
+          'A továbbítási szabály pontosan négy levelet kézbesített.',
+          'unknown',
+          'E352',
+          'Rule creation alone gives no mail delivery count.',
+          'A szabály létrehozásából nem derül ki a kézbesítések száma.',
+        ),
+      ];
+      transfer.claims = [
+        claim(
+          'The first attempt sent some bytes.',
+          'Az első próbálkozáskor küldtek adatot.',
+          'false',
+          'E126',
+          'The counter reads zero.',
+          'A számláló nullát mutat.',
+        ),
+        claim(
+          'The manifest was signed by 18:20.',
+          '18:20-ig aláírták a jegyzék átvételét.',
+          'unknown',
+          'E447',
+          'The snapshot ends before the deadline.',
+          'A napló a határidő előtt véget ér.',
+        ),
+        claim(
+          'The retry entered queue Q-31.',
+          'Az ismételt kérés a Q-31 sorba került.',
+          'true',
+          'E323',
+          'The gateway returned this queue ID.',
+          'Az átjáró ezt a sorazonosítót adta vissza.',
+        ),
+      ];
+      const tips = [
+        [
+          [
+            'Search for the name in the alert. Look for an MFA event near 09:09.',
+            'Keress rá a bejelentő nevére. Nézd meg az MFA-eseményeket 09:09 körül.',
+          ],
+          [
+            'Follow the attempt ID, then match the account and IP.',
+            'Kövesd a próbálkozás azonosítóját, majd vesd össze a fiókot és az IP-címet.',
+          ],
+          ['Search the session ID in CLOUD.', 'A CLOUD naplóban keress a munkamenet azonosítójára.'],
+          [
+            'Look at the fields in the download record. Is there a destination?',
+            'Nézd meg a letöltés mezőit. Van bennük célállomás?',
+          ],
+        ],
+        [
+          [
+            'Filter for AUTH_FAILURE and match the host.',
+            'Szűrj az AUTH_FAILURE eseményre, majd ellenőrizd a gépet.',
+          ],
+          [
+            'Search by service account and compare the three authentication events.',
+            'Keress a szolgáltatásfiókra, majd hasonlítsd össze a három hitelesítést.',
+          ],
+          [
+            'Compare approval, authentication and job start times.',
+            'Vesd össze a jóváhagyást a hitelesítés és az indítás idejével.',
+          ],
+          [
+            'Check the transfer destination and final job status separately.',
+            'Külön ellenőrizd az átvitel célját és a feladat záró állapotát.',
+          ],
+        ],
+        [
+          ['Search for the message ID in MAIL.', 'Keress az üzenetazonosítóra a MAIL naplóban.'],
+          ['Look for a click with the same message ID.', 'Keress kattintást ugyanazzal az üzenetazonosítóval.'],
+          [
+            'Follow the user into IDENTITY and the session into MAILBOX.',
+            'Kövesd a felhasználót az IDENTITY, a munkamenetet a MAILBOX naplóban.',
+          ],
+          ['Filter CLOUD by session.', 'Szűrd a CLOUD naplót munkamenet szerint.'],
+        ],
+        [
+          ['Search for manifest.csv in CHANGE.', 'Keress a manifest.csv fájlra a CHANGE naplóban.'],
+          ['Check bytes_sent for the approved job.', 'Ellenőrizd a jóváhagyott feladat bytes_sent mezőjét.'],
+          [
+            'Pair the outgoing retry with the gateway response.',
+            'Párosítsd az ismételt küldést az átjáró válaszával.',
+          ],
+          ['Check both job numbers in GATEWAY.', 'Ellenőrizd mindkét feladatazonosítót a GATEWAY naplóban.'],
+        ],
+      ];
+      // Alternate follow-ups arrive after the initial decision is locked.
+      login.update = {
+        time: '09:32',
+        record: 'HELPDESK | CALLBACK | contact=verified | user=kata.b | denies_session=S-77',
+        message: pair(
+          'Kata confirms on a trusted callback that she was away from her devices. The backup owner says the bulk read was routine. What should happen to the sign-in case?',
+          'Kata ellenőrzött visszahíváskor megerősíti, hogy nem volt az eszközeinél. A mentés felelőse szerint a tömeges olvasás szokásos volt. Mi legyen a belépési üggyel?',
+        ),
+        answer: 'escalate',
+        why: pair(
+          'Keep the escalation open. The backup explains the bulk read only. The callback strengthens the concern about S-77.',
+          'Maradjon érvényben az eszkaláció. A mentés csak a tömeges olvasást magyarázza. A visszahívás erősíti az S-77-tel kapcsolatos gyanút.',
+        ),
+      };
+      rotation.update = {
+        time: '10:23',
+        record: 'IDENTITY | AUTH_SUCCESS | user=backup.svc | host=10.20.8.91 | change=CHG-204',
+        message: pair(
+          'A new sign-in cites the same change. The change owner confirms there was no extension. Does the earlier decision still hold?',
+          'Egy újabb belépés ugyanarra a változásra hivatkozik. A felelős szerint nem hosszabbították meg az időablakot. Érvényes még a korábbi döntés?',
+        ),
+        answer: 'escalate',
+        why: pair(
+          'Reopen and escalate. The host and time both fall outside the approval. A copied change ID cannot authorise either.',
+          'Nyisd újra az ügyet, és eszkalálj. Sem a gép, sem az időpont nem felel meg a jóváhagyásnak. A hivatkozott azonosító önmagában kevés.',
+        ),
+      };
+      payroll.update = {
+        time: '11:42',
+        record:
+          'RESPONSE | CONTAINED | session=S-204 | rule=removed | files=reviewed | recipients=verified | alerts=0',
+        message: pair(
+          'The incident lead confirms containment, account recovery and scope review. Local policy requires 24 hours of observation after containment before closure. Choose the next state.',
+          'Az incidensfelelős megerősíti az elhatárolást, a fiók helyreállítását és a hatókör ellenőrzését. A helyi előírás szerint lezárás előtt 24 órás megfigyelés szükséges. Mi következik?',
+        ),
+        answer: 'monitor',
+        why: pair(
+          'Monitor the account and mailbox through the observation period. Containment has been verified, but the closure condition is still outstanding.',
+          'Figyeld a fiókot és a postaládát a megfigyelési időszak végéig. Az elhatárolás igazolt, a lezárási feltétel még nem teljesült.',
+        ),
+      };
+      transfer.update = {
+        time: '18:18',
+        record: 'GATEWAY | RECEIPT_SIGNED | job=EX-71 | queue=Q-31 | dest=partner-gw.example | signature=valid',
+        message: pair(
+          'The gateway reports a valid signature. Match it to the original job and deadline before deciding.',
+          'Az átjáró érvényes aláírást jelez. Döntés előtt ellenőrizd az eredeti feladat azonosítóját és a határidőt.',
+        ),
+        answer: 'close',
+        why: pair(
+          'The receipt covers the right job, queue and destination before 18:20. The initial timeout is now resolved.',
+          'Az igazolás a megfelelő feladathoz, sorhoz és célhoz tartozik, és 18:20 előtt érkezett. A korábbi időtúllépés rendeződött.',
+        ),
+      };
+      // Benign events share one identifier, but do not belong to the same activity.
+      Object.assign(login.fixed, {
+        68: '2026-11-20T09:04:28Z | CLOUD | FILE_VIEW | user=kata.b | session=S-65 | resource=Finance/budget.csv',
+        166: '2026-11-20T09:11:00Z | CLOUD | FILE_SYNC | user=mira.d | session=S-770 | resource=Finance/budget.csv',
+      });
+      Object.assign(rotation.fixed, {
+        80: '2026-11-20T10:02:40Z | CHANGE | CHANGE_APPROVED | change=CHG-208 | owner=IT-Ops | window=10:10-10:20Z | systems=archive.svc,10.20.8.22',
+        352: '2026-11-20T10:11:44Z | BACKUP | TRANSFER_COMPLETE | user=archive.svc | host=10.20.8.22 | dest=archive-01.internal | change=CHG-208',
+      });
+      Object.assign(payroll.fixed, {
+        191: '2026-11-20T11:06:22Z | IDENTITY | SIGN_IN_SUCCESS | user=s.ward | device=FIN-LT-044 | session=S-196 | risk=normal',
+        299: '2026-11-20T11:09:58Z | MAIL | MESSAGE_DELIVERED | message=MSG-87 | sender=office@northbridge.example | recipients=r.chen | subject=Staff survey',
+        334: '2026-11-20T11:11:08Z | MAIL | LINK_CLICK | user=r.chen | message=MSG-87 | device=HR-LT-038 | url=survey.northbridge.example',
+        341: '2026-11-20T11:11:22Z | CLOUD | FILE_VIEW | user=s.ward | session=S-196 | resource=Sales/forecast.xlsx',
+      });
+      function seeded(seed) {
+        let n = seed;
+        return () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296;
+      }
+      function hash(s) {
+        let n = 2166136261;
+        for (const ch of s) n = Math.imul(n ^ ch.charCodeAt(0), 16777619);
+        return n >>> 0;
+      }
+      function shuffle(values, rand) {
+        const out = [...values];
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+        return out;
+      }
+      const sourceActions = {
+        IDENTITY: ['SIGN_IN_SUCCESS', 'AUTH_FAILURE', 'SESSION_END'],
+        MFA: ['MFA_APPROVED', 'MFA_DENY'],
+        MAIL: ['MESSAGE_DELIVERED', 'MESSAGE_SCANNED'],
+        MAILBOX: ['FOLDER_SYNC', 'RULE_CHECK'],
+        CLOUD: ['FILE_VIEW', 'FILE_DOWNLOAD', 'FILE_SYNC'],
+        EDR: ['DEVICE_HEALTH', 'SCAN_COMPLETE'],
+        BACKUP: ['SNAPSHOT_CHECK', 'VAULT_HEALTH'],
+        CHANGE: ['CHANGE_REVIEW', 'CHANGE_CLOSED'],
+        EXPORT: ['MANIFEST_CHECK', 'EXPORT_SCHEDULED'],
+        GATEWAY: ['QUEUE_HEALTH', 'RECEIPT_SIGNED'],
+      };
+      const staff = [
+        'mira.d',
+        'alex.t',
+        'y.park',
+        'l.wong',
+        'p.khan',
+        'n.garcia',
+        'b.horvath',
+        'd.varga',
+        'm.nagy',
+        'e.kiss',
+        'r.bell',
+        'i.ivanov',
+      ];
+      const pad = (n) => String(n).padStart(2, '0');
+      const eid = (n) => 'E' + String(n).padStart(3, '0');
+      const timeText = (s) => pad(Math.floor(s / 60)) + ':' + pad(Math.floor(s % 60));
+      function routine(spec, i, rng) {
+        const pick = (a) => a[Math.floor(rng() * a.length)];
+        const src = pick(spec.sources),
+          action = pick(sourceActions[src]);
+        const index = Math.floor(rng() * staff.length),
+          account = staff[index];
+        const host = '10.20.' + (1 + (index % 6)) + '.' + (20 + index);
+        const user = 'user=' + account,
+          device = 'device=LT-' + (110 + index);
+        const service = 'user=archive.svc | host=10.20.8.22';
+        const file = pick(['Projects/plan.pdf', 'Finance/budget.csv', 'HR/policy.pdf', 'Sales/forecast.xlsx']);
+        let fields;
+        switch (src) {
+          case 'IDENTITY':
+            fields = [
+              user,
+              'ip=' + host,
+              device,
+              action === 'AUTH_FAILURE' ? 'reason=expired_token' : 'session=S-' + (1000 + i),
+            ];
+            break;
+          case 'MFA':
+            fields = [user, 'ip=' + host, 'method=push', 'attempt=AUTH-' + (1000 + i)];
+            break;
+          case 'MAIL':
+            fields = [
+              'message=MSG-' + (1000 + i),
+              'sender=office@northbridge.example',
+              'recipients=' + account,
+              'subject=Weekly digest',
+            ];
+            break;
+          case 'MAILBOX':
+            fields = [user, device, action === 'FOLDER_SYNC' ? 'folder=Inbox' : 'rules=0'];
+            break;
+          case 'CLOUD':
+            fields = [user, 'session=S-' + (3000 + index), 'resource=' + file, 'file_count=1'];
+            break;
+          case 'EDR':
+            fields = [device, user, 'status=healthy'];
+            break;
+          case 'BACKUP':
+            fields = [service, 'vault=archive-01.internal', 'check=CK-' + (1000 + i), 'status=healthy'];
+            break;
+          case 'CHANGE':
+            fields = ['change=CHG-' + (1000 + i), 'owner=Facilities', 'system=print-queue'];
+            break;
+          case 'EXPORT':
+            fields = ['job=EX-' + (1000 + i), 'file=stock.csv', 'user=inventory.svc'];
+            break;
+          case 'GATEWAY':
+            fields =
+              action === 'QUEUE_HEALTH'
+                ? ['queue=Q-50', 'status=healthy']
+                : ['job=EX-' + (2000 + i), 'file=stock.csv', 'dest=partner-gw.example'];
+            break;
+        }
+        return [src, action, ...fields].join(' | ');
+      }
+      function scenario(spec, code) {
+        const seed = spec.noiseSeed ^ hash(code);
+        const order = seeded(seed),
+          rng = seeded(seed + 2000);
+        spec.sources = [...new Set(Object.values(spec.fixed).map((s) => s.split(' | ')[1]))];
+        // Classroom versions move the evidence without changing the incident's clock.
+        const offset = code ? Math.floor(order() * (spec === transfer ? 16 : 27)) - 13 : 0;
+        const map = (id) => eid(Number(id.slice(1)) + offset);
+        const events = new Map(Object.entries(spec.fixed).map(([k, v]) => [+k + offset, v]));
+        const start = Date.parse(spec.start),
+          end = start + 1000 * spec.step * (spec.count - 1);
+        const anchors = [
+          [1, start],
+          ...[...events].map(([i, v]) => [i, Date.parse(v.split(' | ')[0])]),
+          [spec.count, end],
+        ];
+        // Uneven arrivals within each pair of evidence anchors give the chart
+        // realistic quiet and busy periods. Anchor timestamps remain immutable.
+        const timing = seeded(seed + 1031);
+        const stamps = [];
+        for (let k = 1; k < anchors.length; k++) {
+          const [a, t] = anchors[k - 1],
+            [b, u] = anchors[k];
+          const weights = [0];
+          let rate = 1;
+          for (let n = 1; n <= b - a; n++) {
+            if (n % 12 === 1) rate = 0.25 + timing() * 1.7;
+            weights.push(weights.at(-1) + rate * (0.3 + timing()));
+          }
+          weights.forEach((v, n) => {
+            const time = t + Math.round(((u - t) * v) / weights.at(-1) / 1000) * 1000;
+            stamps[a + n] = new Date(time).toISOString().slice(0, 19) + 'Z';
+          });
+        }
+        const rows = [];
+        for (let i = 1; i <= spec.count; i++) {
+          let entry = events.get(i);
+          if (!entry) {
+            let payload = routine(spec, i, rng);
+            if (rows.at(-1)?.line.endsWith(payload)) payload = routine(spec, i, rng);
+            entry = stamps[i] + ' | ' + payload;
+          }
+          const line = entry;
+          const [date, src, action, ...fields] = line.split(' | ');
+          const id = eid(i);
+          rows.push({
+            id,
+            line,
+            src,
+            action,
+            fields,
+            time: date.slice(11, 19),
+            search: (id + ' ' + line).toLowerCase(),
+          });
+        }
+        const slots = shuffle([0, 1, 2, 3], order);
+        slots[Math.floor(order() * 4)] = Math.floor(order() * 4);
+        const questions = spec.questions.map((q, i) => {
+          const opts = shuffle(
+            q.options.filter((o) => o[0] !== q.answer),
+            order,
+          );
+          opts.splice(
+            slots[i],
+            0,
+            q.options.find((o) => o[0] === q.answer),
+          );
+          return { ...q, options: opts, groups: q.evidence.map((e) => (Array.isArray(e) ? e : [e]).map(map)) };
+        });
+        const claims = shuffle(spec.claims, order).map((c) => ({ ...c, proof: map(c.proof) }));
+        return { rows, questions, claims, sources: spec.sources };
+      }
+      function assess(spec, game, s) {
+        const items = game.questions.map((q, i) => {
+          const ids = [...new Set(s.cites[i])];
+          const hits = q.groups.filter((g) => g.some((id) => ids.includes(id))).length;
+          const extra = ids.filter((id) => !q.groups.flat().includes(id));
+          // Intersection over union, allowing equivalent observations in a group.
+          const ratio = hits / (q.groups.length + extra.length);
+          return { correct: q.answer === s.answers[i], hits, extra, ratio };
+        });
+        const checks = game.claims.map((c, i) => {
+          const correct = s.verdicts[i] === c.verdict;
+          return { correct, proved: correct && s.cites[4 + i].length === 1 && s.cites[4 + i][0] === c.proof };
+        });
+        const scores = [
+          items.filter((it) => it.correct).length * 10,
+          Math.round(7.5 * items.reduce((sum, it) => sum + it.ratio, 0)),
+          checks.reduce((sum, it) => sum + (it.proved ? 5 : it.correct ? 2 : 0), 0),
+          s.decision === spec.correctDecision ? 15 : 0,
+        ];
+        return { items, checks, scores, total: scores.reduce((a, b) => a + b, 0) };
+      }
+      const $ = (id) => document.getElementById(id);
+      const esc = (v) =>
+        String(v).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+      const glyphs = {
+        search: 'M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+        down: 'M6 9l6 6 6-6',
+        right: 'M5 12h14m-6-6 6 6-6 6',
+        left: 'M19 12H5m6-6-6 6 6 6',
+        close: 'M6 6l12 12M6 18 18 6',
+        check: 'M4 13l5 5L20 6',
+        pin: 'M6 4q0-1 1-1h10q1 0 1 1v17l-6-5-6 5z',
+        clock: 'M12 6v6l4 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
+        grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+        pulse: 'M2 12h5l3-9 4 18 3-9h5',
+        doc: 'M6 3h9l4 4v14H5V3zM9 11h6M9 15h6',
+        team: 'M2 20v-1a6 6 0 0 1 12 0v1M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 0 7m1 3q5 1 5 6',
+        help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.3',
+        copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
+        spark: 'M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3M19 2v6m-3-3h6',
+        save: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+        pause: 'M8 5v14M16 5v14',
+        play: 'M6 4l13 8-13 8z',
+        plus: 'M12 5v14M5 12h14',
+      };
+      const icon = (k) =>
+        `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[k]}"/></svg>`;
+      const logo =
+        '<svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#bef879"/><path fill="#142311" d="M12 7h17l-5 6H14l-2 2h13l3 4-8 10H4l5-6h9l2-2H8l-3-4z"/></svg>';
+      function scopeArt() {
+        return `<svg id="scope" viewBox="0 0 450 260" aria-hidden="true">
+  <defs><pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#4d806a"/></pattern>
+  <linearGradient id="fade"><stop stop-color="#090f16"/><stop offset=".35" stop-color="#090f16" stop-opacity=".2"/><stop offset="1" stop-color="#090f16"/></linearGradient>
+  <linearGradient id="sweep" x2="0" y2="1"><stop stop-color="#92e587" stop-opacity=".02"/><stop offset="1" stop-color="#92e587" stop-opacity=".38"/></linearGradient></defs>
+  <rect width="450" height="260" fill="url(#dots)" opacity=".34"/>
+  <g transform="translate(207 135)" fill="none" stroke="#274c43">
+  ${[25, 52, 79, 106, 133].map((r) => '<circle r="' + r + '"/>').join('')}
+  <circle r="93" stroke-width="5" stroke-dasharray="1 6"/><path d="M-145 0H145M0-145V145M-101-101L101 101M-101 101L101-101"/>
+  <path d="M0 0L45-124A132 132 0 0 1 127-36Z" fill="url(#sweep)"/><path d="M0 0L127-36" stroke="#a9ee78"/>
+  ${[
+    [59, -22],
+    [-45, -52],
+    [-78, 34],
+    [26, 77],
+    [0, 0],
+  ]
+    .map(
+      ([x, y]) =>
+        `<g transform="translate(${x} ${y})"><circle r="8" fill="#91eb6f" opacity=".16"/><circle r="3" fill="#bef879"/></g>`,
+    )
+    .join('')}</g>
+  <rect width="450" height="260" fill="url(#fade)"/></svg>`;
+      }
+      const param = new URLSearchParams(location.search);
+      let persistent = true;
+      function read(key) {
+        try {
+          return JSON.parse(localStorage.getItem('soc2:' + key));
+        } catch {
+          persistent = false;
+          return null;
+        }
+      }
+      function write(key, value) {
+        try {
+          localStorage.setItem('soc2:' + key, JSON.stringify(value));
+        } catch {
+          persistent = false;
+        }
+      }
+      const validCode = (c) => /^[A-Z0-9-]{0,16}$/.test(c);
+      const preferred = read('prefs') || {};
+      let lang = (param.get('lang') || preferred.lang) === 'hu' ? 'hu' : 'en';
+      let code = (param.get('class') ?? preferred.code ?? '').toUpperCase();
+      if (!validCode(code)) code = '';
+      let team = preferred.team || '',
+        mode = (param.get('mode') || preferred.mode) === 'solo' ? 'solo' : 'assisted';
+      let number = Math.max(
+        0,
+        caseSpecs.findIndex((c) => c.id === (param.get('case') || preferred.id)),
+      );
+      let spec, game, s, query, source, bookmarks, bin, page, view, epoch, toastId;
+      const T = (en, hu) => (lang === 'en' ? en : hu);
+      const L = (obj) => obj[lang];
+      const label = (o) => o[lang === 'en' ? 1 : 2];
+      const key = (n = number) => [caseSpecs[n].id, code, mode, team].join(':');
+      const teamName = () => team || T('Individual', 'Egyéni');
+      const modeName = () =>
+        mode === 'solo' ? T('Independent', 'Önálló') : T('AI-assisted', 'MI-vel támogatott');
+      const verdicts = () => ({
+        true: T('Supported', 'Igazolt'),
+        false: T('Contradicted', 'Cáfolt'),
+        unknown: T('Insufficient evidence', 'Nincs elég bizonyíték'),
+      });
+      const decisions = () => ({
+        close: T('Close', 'Lezárás'),
+        monitor: T('Monitor', 'Megfigyelés'),
+        escalate: T('Escalate', 'Eszkaláció'),
+      });
+      const stages = () => [1, 2, 3, 4, T('Verify', 'Ellenőrzés'), T('Handoff', 'Átadás')];
+      const stageName = (i) => (i < 4 ? T('Finding ', 'Megállapítás ') + (i + 1) : stages()[i]);
+      const item = () => (s.step === 4 ? 4 + s.claim : s.step);
+      const limit = () => (s.step === 4 ? 1 : game.questions[s.step]?.groups.length || 0);
+      const lookup = (id) => game.rows[Number(id.slice(1)) - 1];
+      const textLine = (r) => r.id + ' ' + r.line;
+      const selected = () =>
+        game.rows.filter((r) => s.pins.includes(r.id) || s.cites.some((a) => a.includes(r.id)));
+      const btn = (a, html, cl = '', attrs = '') =>
+        `<button type="button" class="${cl}" data-action="${a}" ${attrs}>${html}</button>`;
+      const title = (v) => `title="${esc(v)}" aria-label="${esc(v)}"`;
+      const pressed = (v) => `aria-pressed="${v}"`;
+      function fresh() {
+        return {
+          answers: Array(4).fill(''),
+          cites: Array.from({ length: 7 }, () => []),
+          pins: [],
+          verdicts: ['', '', ''],
+          decision: '',
+          notes: ['', '', ''],
+          reflection: '',
+          step: 0,
+          claim: 0,
+          elapsed: 0,
+          finished: false,
+          hints: [],
+          best: null,
+        };
+      }
+      function elapsed() {
+        return s.elapsed + (epoch ? Date.now() - epoch : 0);
+      }
+      function record() {
+        if (!s) return;
+        write(key(), { ...s, elapsed: elapsed() });
+      }
+      function resume() {
+        if (!epoch && !s.finished) epoch = Date.now();
+      }
+      function pause() {
+        s.elapsed = elapsed();
+        epoch = 0;
+        record();
+      }
+      function load(n, reset = false) {
+        number = n;
+        spec = caseSpecs[n];
+        game = scenario(spec, code);
+        s = reset ? { ...fresh(), best: s.best } : read(key()) || fresh();
+        epoch = 0;
+        view = 'file';
+        clearFilters();
+        prefs();
+        render();
+        window.scrollTo(0, 0);
+      }
+      function prefs() {
+        write('prefs', { team, code, lang, mode, id: spec.id });
+        if (location.protocol.startsWith('http')) {
+          try {
+            history.replaceState(null, '', sessionLink());
+          } catch {}
+        }
+      }
+      function sessionLink() {
+        const url = new URL(location.href);
+        url.search = new URLSearchParams({ case: spec.id, class: code, mode, lang }).toString();
+        return url.href;
+      }
+      function clearFilters() {
+        query = '';
+        source = '';
+        bookmarks = false;
+        bin = -1;
+        page = 0;
+      }
+      function toast(message) {
+        clearTimeout(toastId);
+        $('toast').textContent = message;
+        toastId = setTimeout(() => ($('toast').textContent = ''), 3200);
+      }
+      function complete(i) {
+        if (i < 4) return !!s.answers[i] && !!s.cites[i].length;
+        if (i === 4) return s.verdicts.every((v, k) => v && s.cites[4 + k].length);
+        return !!s.decision && s.notes.every((v) => v.trim());
+      }
+      function render() {
+        document.documentElement.lang = lang;
+        document.title = L(spec.title) + ' · SOC Shift';
+        const compact = (ic, name) => icon(ic) + '<span class="desktop">' + esc(name) + '</span>';
+        $('top').innerHTML = `<div class="brand flex">${logo}SOC SHIFT</div>
+    ${btn('cases', icon('grid') + T('Incident queue', 'Riasztások') + ' · ' + pad(number + 1) + '/04 ' + icon('down'), '', 'id="choose"')}
+    <div class="flex" id="tools">
+    ${btn('team', compact('team', team || T('Classroom', 'Tanterem')), 'quiet', title(T('Classroom settings', 'Tantermi beállítások')))}
+    ${btn('help', compact('help', T('Guide', 'Útmutató')), 'quiet', title(T('Guide', 'Útmutató')))}
+    <div class="seg">${['en', 'hu'].map((l) => btn('lang:' + l, l.toUpperCase(), 'quiet', pressed(l === lang))).join('')}</div></div>`;
+        $('brief').innerHTML = `${scopeArt()}<div class="info">
+    <div class="flex wrap"><span class="severity ${spec.severity.en === 'HIGH' ? 'high' : ''}">● ${L(spec.severity)}</span><span class="kicker">${T('Incident', 'Eset')} 0${number + 1} &nbsp; / &nbsp; NORTHBRIDGE &nbsp; / &nbsp; ${modeName()}</span></div>
+    <h1>${L(spec.title)}</h1><p>${L(spec.brief)}</p><p class="context">${L(spec.context)}</p></div><div id="clock"></div>`;
+        clock();
+        $('foot').innerHTML =
+          `<div>${T('Synthetic data', 'Szimulált adatok')} · ${esc(code || T('Default set', 'Alapeset'))} · ${persistent ? T('Saved on this device', 'Mentés ezen az eszközön') : T('Storage unavailable · export before leaving', 'Nincs mentési lehetőség · kilépés előtt exportálj')}</div>
+    <div class="flex wrap">${s.best !== null ? T('Best', 'Legjobb') + ' ' + s.best + '/100' : ''}
+    ${btn('download', icon('save') + T('Log file', 'Naplófájl'), 'quiet')}${btn('reset', T('Restart case', 'Eset újrakezdése'), 'quiet')}</div>`;
+        $('desk').hidden = s.finished;
+        $('report').hidden = !s.finished;
+        $('mobile').hidden = s.finished;
+        if (s.finished) {
+          $('stream').replaceChildren();
+          $('casefile').replaceChildren();
+          report();
+        } else {
+          $('report').replaceChildren();
+          stream();
+          work();
+        }
+      }
+      function clock() {
+        $('clock').innerHTML =
+          `<span class="kicker">${s.finished ? T('Closed', 'Befejezve') : T('Case time', 'Eltelt idő')}</span>
+  <time id="timer">${timeText(elapsed() / 1000)}</time>
+  ${s.finished ? '' : btn('time', icon(epoch ? 'pause' : 'play') + (epoch ? T('Pause', 'Szünet') : s.elapsed ? T('Resume', 'Folytatás') : T('Start shift', 'Kezdés')), 'tiny')}`;
+      }
+      function mobile() {
+        $('desk').dataset.view = view;
+        $('mobilePrompt').textContent =
+          s.step === 5
+            ? T('Check your evidence before handoff.', 'Átadás előtt ellenőrizd a bizonyítékokat.')
+            : L(s.step === 4 ? game.claims[s.claim] : game.questions[s.step]);
+        $('mobile').innerHTML =
+          btn('file', icon('doc') + stageName(s.step), view === 'file' ? 'active' : '') +
+          btn(
+            'logs',
+            icon('pulse') +
+              T('Events', 'Napló') +
+              (s.step < 5 ? ' · ' + s.cites[item()].length + '/' + limit() : ''),
+            view === 'logs' ? 'active' : '',
+          );
+      }
+      function stream() {
+        $('stream').innerHTML = `<div id="mobilePrompt"></div><div class="spread bar">
+  <h2 class="flex"><span class="lime">${icon('pulse')}</span>${T('Event explorer', 'Eseménynapló')}</h2>
+  <div class="flex">${btn('timeline', icon('pin') + T('Timeline', 'Idővonal') + ' <span id="pinNum"></span>', 'tiny')}
+  ${mode === 'assisted' ? btn('ai', icon('spark') + T('AI packet', 'MI-csomag'), 'tiny') : ''}</div></div>
+  <div class="filters"><label class="search">${icon('search')}<input type="search" id="search" value="${esc(query)}" placeholder="${T('Search user, ID, session…', 'Fiók, azonosító, munkamenet…')}" aria-label="${T('Search logs', 'Keresés a naplóban')}"></label>
+  <select id="src" aria-label="${T('Source', 'Forrás')}"><option value="">${T('All sources', 'Minden forrás')}</option>${game.sources.map((a) => '<option ' + (a === source ? 'selected' : '') + '>' + a + '</option>').join('')}</select>
+  ${btn('pins', icon('pin') + T('Saved', 'Mentett'), bookmarks ? 'active' : '', pressed(bookmarks))}</div>
+  <div class="range"><span>${game.rows[0].time.slice(0, 5)}</span><div id="hist"></div><span>${game.rows.at(-1).time.slice(0, 5)} UTC</span></div>
+  <div id="count" class="spread"></div><div id="events" tabindex="0" aria-label="${T('Log records', 'Naplóbejegyzések')}"></div><div class="paginate spread" id="pages"></div>`;
+        events();
+        mobile();
+      }
+      const perPage = 30;
+      function events(keep = false) {
+        const scroll = $('events').scrollTop;
+        const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const saved = new Set(selected().map((r) => r.id));
+        const bins = Math.ceil((spec.count * spec.step) / 60);
+        const minute = (r) => Math.floor((Date.parse(r.line.slice(0, 20)) - Date.parse(spec.start)) / 60000);
+        const counts = Array(bins).fill(0);
+        const hits = game.rows.filter(
+          (r) =>
+            (!source || source === r.src) &&
+            (!bookmarks || saved.has(r.id)) &&
+            terms.every((w) => r.search.includes(w)),
+        );
+        hits.forEach((r) => counts[minute(r)]++);
+        const shown = hits.filter((r) => bin === -1 || minute(r) === bin);
+        const max = Math.max(...counts, 1);
+        const at = (i) => new Date(Date.parse(spec.start) + 60000 * i).toISOString().slice(11, 16);
+        $('hist').innerHTML = counts
+          .map((n, i) =>
+            btn(
+              'bin:' + i,
+              '<i style="height:' + Math.max(4, (n * 100) / max) + '%"></i>',
+              bin === i ? 'on' : !n || bin >= 0 ? 'off' : '',
+              title(at(i) + ' UTC · ' + n + ' ' + T('events', 'esemény')) + ' ' + pressed(bin === i),
+            ),
+          )
+          .join('');
+        $('pinNum').textContent = saved.size;
+        $('count').innerHTML =
+          `<span>${shown.length} / ${game.rows.length} ${T('events', 'esemény')} ${bin >= 0 ? ' · ' + at(bin) + ' UTC' : ''}</span>` +
+          (terms.length || bookmarks || source || bin >= 0
+            ? btn('clear', T('Clear filters', 'Szűrők törlése') + icon('close'), 'bare tiny')
+            : `<span class="desktop">${T('Select a field or minute to filter', 'Szűrés mező vagy perc szerint')}</span>`);
+        const num = Math.max(1, Math.ceil(shown.length / perPage));
+        page = Math.min(num - 1, page);
+        const paint = (str) => {
+          if (!terms.length) return esc(str);
+          const pos = str.toLowerCase().indexOf(terms[0]);
+          if (pos < 0) return esc(str);
+          return (
+            esc(str.slice(0, pos)) +
+            '<mark>' +
+            esc(str.slice(pos, pos + terms[0].length)) +
+            '</mark>' +
+            esc(str.slice(pos + terms[0].length))
+          );
+        };
+        $('events').innerHTML =
+          shown
+            .slice(perPage * page, perPage * (page + 1))
+            .map((r) => {
+              const used = s.step < 5 && s.cites[item()].includes(r.id),
+                pin = s.pins.includes(r.id);
+              return `<div class="event ${used ? 'used' : saved.has(r.id) ? 'pinned' : ''}">
+      <div><div class="meta"><span class="id">${r.id}</span><time>${r.time}</time><span class="source ${r.src}">${r.src}</span><strong>${paint(r.action)}</strong></div>
+      <div class="data">${r.fields.map((f, i) => btn('field:' + r.id + ':' + i, '<span>' + esc(f.split('=')[0]) + '=</span>' + paint(f.slice(f.indexOf('=') + 1)), '', title(T('Filter by ', 'Szűrés · ') + f))).join('')}</div></div>
+      <div class="actions flex">${btn('pin:' + r.id, icon('pin'), pin ? 'active tiny' : 'bare tiny', title((pin ? T('Unpin ', 'Rögzítés törlése · ') : T('Pin ', 'Rögzítés · ')) + r.id) + ' ' + pressed(pin))}
+      ${s.step < 5 ? btn('cite:' + r.id, (used ? icon('check') : '＋') + (used ? T('Cited', 'Csatolva') : T('Cite', 'Csatol')), 'tiny ' + (used ? 'active' : ''), pressed(used) + ' ' + title((used ? T('Remove ', 'Eltávolítás · ') : T('Cite ', 'Csatolás · ')) + r.id)) : ''}</div></div>`;
+            })
+            .join('') ||
+          `<div class="section stack"><p>${T('No matches. Try a shorter search or clear the filters.', 'Nincs találat. Próbálj rövidebb kifejezést, vagy töröld a szűrőket.')}</p>${btn('clear', T('Show all', 'Összes esemény'))}</div>`;
+        $('events').scrollTop = keep ? scroll : 0;
+        $('pages').innerHTML =
+          btn(
+            'prevpage',
+            icon('left'),
+            'tiny',
+            title(T('Previous page', 'Előző oldal')) + (!page ? ' disabled' : ''),
+          ) +
+          `<span>${T('Page', 'Oldal')} ${page + 1} / ${num}</span>` +
+          btn(
+            'nextpage',
+            icon('right'),
+            'tiny',
+            title(T('Next page', 'Következő oldal')) + (page + 1 === num ? ' disabled' : ''),
+          );
+      }
+      function evidence() {
+        const ids = s.cites[item()];
+        return `<div class="proofs stack">
+    <div class="spread"><strong>${T('Evidence', 'Bizonyíték')} · ${ids.length}/${limit()}</strong>
+    ${btn('logs', T('Find evidence', 'Keresés') + icon('right'), 'mobile tiny')}</div>
+    ${ids.length ? '<div class="flex wrap">' + ids.map((id) => btn('cite:' + id, id + icon('close'), 'active tiny mono', title(T('Remove ', 'Eltávolítás · ') + id))).join('') + '</div>' : ''}
+    <span class="small">${T('Use + Cite to attach ' + limit() + (limit() === 1 ? ' record.' : ' records.'), 'A Csatol gombbal válassz ki ' + limit() + ' eseményt.') + ' ' + (s.step === 4 ? T('Pick the record that tests the claim or shows the limit of the evidence.', 'A legerősebb alátámasztást, cáfolatot vagy korlátot mutató eseményt válaszd.') : T('Irrelevant records cost points.', 'A felesleges sorokért pontlevonás jár.'))}</span>
+    </div>`;
+      }
+      const choices = (obj, action, value) =>
+        Object.entries(obj)
+          .map(([k, v]) => btn(action + ':' + k, v, value === k ? 'active grow' : 'grow', pressed(value === k)))
+          .join('');
+      const noteNames = () => [
+        T('What happened?', 'Mi történt?'),
+        T('What remains unknown?', 'Mi maradt bizonytalan?'),
+        T('Next action and owner', 'Következő lépés és felelős'),
+      ];
+      function work() {
+        const i = s.step,
+          q = game.questions[i];
+        const nav = stages()
+          .map((name, k) =>
+            btn(
+              'step:' + k,
+              (complete(k) ? icon('check') : '') + name,
+              complete(k) ? 'done' : '',
+              title(stageName(k) + (complete(k) ? T(' complete', ' kész') : '')) +
+                (k === i ? ' aria-current="step"' : '') +
+                (k >= 4 ? ' style="flex:2.2"' : ''),
+            ),
+          )
+          .join('');
+        let body = '';
+        if (i < 4) {
+          body = `<div class="spread kicker"><span class="lime">${stageName(i)} / 4</span><span>${mode === 'assisted' && !s.hints.includes(i) ? btn('hint', icon('help') + T('Hint', 'Tipp'), 'bare lime') : T('Select one', 'Egy válasz')}</span></div>
+      <h2>${L(q)}</h2>
+      ${mode === 'assisted' && s.hints.includes(i) ? '<p class="note">' + T(...tips[number][i]) + '</p>' : ''}
+      <div class="stack options">${q.options.map((o, k) => btn('answer:' + o[0], `<span class="letter">${'ABCD'[k]}</span>${label(o)}`, 'choice ' + (s.answers[i] === o[0] ? 'active' : ''), pressed(s.answers[i] === o[0]))).join('')}</div>
+      ${evidence()}
+      `;
+        } else if (i === 4) {
+          const c = game.claims[s.claim];
+          body = `<h2>${T('Check the draft briefing', 'Ellenőrizd a jelentéstervezetet')}</h2>
+      <p class="sub">${T('These three scripted claims may contain errors. Judge each against the records.', 'A három előre megírt állítás hibás is lehet. Vesd össze őket a naplóval.')}</p>
+      <div class="flex">${game.claims.map((_, k) => btn('claim:' + k, (s.verdicts[k] && s.cites[k + 4].length ? '✓ ' : '') + T('Claim ', 'Állítás ') + (k + 1), s.claim === k ? 'active grow' : 'grow', pressed(s.claim === k))).join('')}</div>
+      <h3 class="note">“${L(c)}”</h3><div class="flex wrap">${choices(verdicts(), 'judge', s.verdicts[s.claim])}</div>
+      ${evidence()}
+      <details class="small"><summary>${T('Contradicted or insufficient?', 'Cáfolt vagy bizonytalan?')}</summary>${T('Contradicted means a record directly conflicts with the claim. Insufficient means the available records cannot settle it either way.', 'Cáfolathoz egy ellentétes tényt igazoló sor kell. Ha a napló alapján nem lehet dönteni, nincs elég bizonyíték.')}</details>`;
+        } else {
+          body = `<h2>${T('Hand over the incident', 'Add át az ügyet')}</h2><p class="sub">${T('Choose a disposition. Brief the next analyst in your own words. All three notes are required and reviewed by the instructor.', 'Dönts az ügy sorsáról. Saját szavaiddal tájékoztasd a következő elemzőt. Mindhárom mező kötelező, az oktató értékeli őket.')}</p>
+    <div class="flex wrap">${choices(decisions(), 'decide', s.decision)}</div>
+    ${noteNames()
+      .map(
+        (n, k) =>
+          `<label>${n}<textarea maxlength="700" rows="2" data-note="${k}">${esc(s.notes[k])}</textarea></label>`,
+      )
+      .join('')}
+    ${mode === 'assisted' ? `<label>${T('Optional · What chatbot claim did you verify, and how?', 'Opcionális · A chatbot melyik állítását ellenőrizted és hogyan?')}<textarea maxlength="700" rows="2" data-note="reflection">${esc(s.reflection)}</textarea></label>` : ''}
+    ${btn('timeline', icon('pin') + T('Review timeline', 'Idővonal áttekintése'))}`;
+        }
+        $('casefile').innerHTML =
+          `<div class="spread bar"><h2 class="flex"><span class="lime">${icon('doc')}</span>${T('Investigation', 'Vizsgálat')}</h2>${btn('rubric', T('Scoring', 'Pontozás') + ' · 100', 'bare small')}</div>
+    <div class="stepper">${nav}</div><div class="section divider stack" id="work">${body}</div>
+    <div class="section spread divider">${btn('back', icon('left') + T('Back', 'Vissza'), 'quiet', !i ? 'disabled' : '')}
+    ${btn(i === 5 ? 'submit' : 'next', (i === 5 ? T('Submit report', 'Jelentés lezárása') : i === 4 && !complete(4) ? T('Next claim', 'Következő állítás') : T('Continue', 'Tovább')) + icon('right'), 'primary')}</div>`;
+        mobile();
+      }
+      const categories = () => [
+        T('Findings', 'Megállapítások'),
+        T('Evidence', 'Bizonyítékok'),
+        T('Verification', 'Ellenőrzés'),
+        T('Disposition', 'Döntés'),
+      ];
+      const sizes = [40, 30, 15, 15];
+      function rubric() {
+        const notes = [
+          T('10 for each correct answer.', 'Helyes válaszonként 10 pont.'),
+          T(
+            'Each finding is worth 7.5. Divide the number of groups covered by the sum of required groups and irrelevant citations. One equivalent record covers a group. The section total is rounded once.',
+            'Megállapításonként 7,5 pont jár. A lefedett bizonyítékcsoportok számát elosztjuk az elvárt csoportok és a felesleges sorok számának összegével. Csoportonként egy megfelelő sor elegendő. Csak az összesített pontszámot kerekítjük.',
+          ),
+          T(
+            'Per claim, earn 2 for the correct verdict and another 3 for backing that verdict with the key record.',
+            'Állításonként 2 pont a helyes ítélet, további 3 a helyes ítéletet alátámasztó kulcsesemény.',
+          ),
+          T(
+            'Choose the response justified by the evidence and policy. Written handoff quality is for discussion and earns no automatic points.',
+            'A bizonyítékok és az előírás alapján dönts. A szöveges átadást közösen értékeljük, automatikus pont nem jár érte.',
+          ),
+        ];
+        return (
+          categories()
+            .map((name, i) => `<div><h3>${name} · ${sizes[i]}</h3><p class="sub">${notes[i]}</p></div>`)
+            .join('') +
+          `<p class="note">${T('Time and hints do not change your score. A partial set of evidence can earn partial credit.', 'Az idő és a segítség nem módosítja a pontszámot. Hiányos bizonyítékokra részpont járhat.')}</p>`
+        );
+      }
+      function dialog(name, contents) {
+        $('modal').innerHTML =
+          `<div class="spread bar"><h2 id="modalName">${name}</h2>${btn('dismiss', icon('close'), 'bare', title(T('Close', 'Bezárás')))}</div><div class="stack section">${contents}</div>`;
+        if (!$('modal').open) $('modal').showModal();
+        $('modal').scrollTop = 0;
+      }
+      function showCases() {
+        const levels = [
+          T('Foundation', 'Alap'),
+          T('Intermediate', 'Középhaladó'),
+          T('Advanced', 'Haladó'),
+          T('Decision drill', 'Döntési gyakorlat'),
+        ];
+        dialog(
+          T('Incident queue', 'Riasztások'),
+          caseSpecs
+            .map((c, i) => {
+              const data = i === number ? s : read(key(i));
+              const status = data?.finished
+                ? data.score + '/100'
+                : data?.elapsed
+                  ? T('Resume', 'Folytatás')
+                  : T('Open', 'Megnyitás');
+              return btn(
+                'open:' + i,
+                `<span class="num">0${i + 1}</span><span class="grow"><strong>${L(c.title)}</strong><small>${levels[i]} · ${c.count} ${T('events', 'esemény')}</small></span><small>${status}</small>`,
+                'case ' + (i === number ? 'active' : ''),
+              );
+            })
+            .join('') +
+            '<p class="small">' +
+            T(
+              'Each case, class code, team and mode has a separate draft in this browser.',
+              'A böngésző minden esethez, osztálykódhoz, csapathoz és módhoz külön piszkozatot tárol.',
+            ) +
+            '</p>',
+        );
+      }
+      function showTeam() {
+        dialog(
+          T('Classroom settings', 'Tantermi beállítások'),
+          `
+    <label>${T('Team alias · optional', 'Csapatnév · opcionális')}<input maxlength="26" id="alias" value="${esc(team)}"></label>
+    <label>${T('Class code · optional', 'Osztálykód · opcionális')}<input maxlength="16" id="code" placeholder="NKE-01" value="${esc(code)}"></label>
+    <p class="small">${T('Use A–Z, 0–9 or a hyphen. Teams with the same code get identical logs and answer order. Choose your team before starting. Changing the alias switches drafts. On shared devices, clear your local data after exporting.', 'Használható karakterek: A–Z, 0–9 és kötőjel. Azonos kódhoz azonos napló és válaszsorrend tartozik. Kezdés előtt adj meg csapatnevet. Névváltáskor másik piszkozat nyílik meg. Közös eszközön exportálás után töröld a helyi adatokat.')}</p>
+    <select id="mode" aria-label="${T('Mode', 'Mód')}"><option value="assisted">${T('AI-assisted · hints and copy tools', 'MI-vel támogatott · segítség és másolás')}</option><option value="solo">${T('Independent · no hints or AI packet', 'Önálló · nincs segítség vagy MI-csomag')}</option></select>
+    <p class="small">${T('Mode changes the available tools. Independent work is on the honour system. No data is sent to a server.', 'A mód az eszközöket szabályozza. Az önálló munka becsületbeli kérdés. Az alkalmazás nem küld adatot szerverre.')}</p>
+    <div class="flex wrap">${btn('apply', T('Apply', 'Alkalmaz'), 'primary')}${location.protocol.startsWith('http') ? btn('share', icon('copy') + T('Apply & copy class link', 'Alkalmazás és link másolása')) : ''}</div>
+    <p id="teamError" role="alert" class="danger"></p>
+    <details><summary>${T('Instructor · 25-minute exercise', 'Oktatóknak · 25 perces gyakorlat')}</summary>
+    <p>${T('2 min to assign a reader, evidence lead and challenger. Investigate for 12 min, check claims for 5, then allow 3 min for handoff and 3 for debate. Ask which single new event would change the decision. For comparisons use different teams on the same case and code in each mode.', '2 perc alatt válasszatok felolvasót, bizonyítékfelelőst és kritikust. Vizsgálat 12 perc, állítások ellenőrzése 5, átadás 3, vita 3 perc. Melyik új esemény változtatna a döntésen? Összehasonlításhoz azonos kódot és esetet adj külön csapatoknak a két módban.')}</p></details>
+    ${btn('erase', T('Clear local SOC Shift 2 data', 'Helyi SOC Shift 2 adatok törlése'), 'quiet danger')}`,
+        );
+        $('mode').value = mode;
+      }
+      function guide() {
+        const entries = [
+          [
+            T('1 · Read the alert', '1 · Olvasd el a riasztást'),
+            T(
+              'Choose a case from the queue. The timer starts on your first investigative action or with Start shift. Use Classroom to set a team alias or class code.',
+              'Válassz esetet a listából. Az első vizsgálati művelet vagy a Kezdés gomb indítja az órát. A Tanterem menüben állíthatod be a csapatnevet és a kódot.',
+            ),
+          ],
+          [
+            T('2 · Find the trail', '2 · Kövesd a nyomokat'),
+            T(
+              'Enter a name, event ID or multiple terms. All terms must occur in the same record. Click a field to follow its value across sources. The bars filter one UTC minute. Saved shows both pinned and cited rows.',
+              'Keress névre, eseményazonosítóra vagy több kifejezésre. Minden szónak ugyanabban a sorban kell szerepelnie. A mezőre kattintva minden forrásban követheted az értékét. Az oszlop egy UTC-percre szűr. A Mentett nézetben a rögzített és csatolt sorok láthatók.',
+            ),
+          ],
+          [
+            T('3 · Cite your evidence', '3 · Csatold a bizonyítékot'),
+            T(
+              'Choose an answer and attach records with + Cite. A bookmark saves a lead without citing it. You can reuse a record on another question. On a phone, switch between the current question and Events.',
+              'Jelöld meg a választ, majd a Csatol gombbal adj hozzá bizonyítékot. A könyvjelző csak rögzít. Egy sort több kérdéshez is használhatsz. Telefonon válts a kérdés és a Napló között.',
+            ),
+          ],
+          [
+            T('4 · Challenge the briefing', '4 · Vizsgáld felül a jelentést'),
+            T(
+              'Verify three claims, decide whether to close, monitor or escalate, then write a handoff. Export the debrief before restarting. No live chatbot is needed.',
+              'Ellenőrizz három állítást. Dönts lezárásról, megfigyelésről vagy eszkalációról, majd írd meg az átadást. Újrakezdés előtt mentsd az értékelést. Nincs szükség élő chatbotra.',
+            ),
+          ],
+          [
+            T('Reading a record', 'A napló értelmezése'),
+            T(
+              'MFA = multi-factor authentication. EDR = endpoint detection and response. An attempt identifies a sign-in request. A session joins actions after sign-in. A change identifies authorised work. A user ID alone cannot identify the person at the keyboard.',
+              'MFA = többtényezős hitelesítés. EDR = végponti észlelés és reagálás. Az attempt egy belépési kísérletet, a session egy munkamenetet, a change egy változást jelöl. A fiók önmagában nem azonosítja a billentyűzetnél ülő személyt.',
+            ),
+          ],
+        ];
+        dialog(
+          T('Field guide', 'Útmutató'),
+          entries.map(([a, b]) => `<div><h3 class="lime">${a}</h3><p class="sub">${b}</p></div>`).join('') +
+            btn('rubric', T('See scoring', 'Pontozás')),
+        );
+      }
+      const logsText = (rows) => rows.map(textLine).join('\n');
+      const briefText = () => [L(spec.title), L(spec.brief), L(spec.context), game.sources.join(' · ')].join('\n');
+      function packet() {
+        dialog(
+          T('AI packet', 'MI-csomag'),
+          `<p>${T('Optional. Use only a chatbot approved for class. Copy the brief with the instructions, then add selected evidence. Check each claim yourself.', 'Opcionális. Csak az órán engedélyezett chatbotot használd. Másold be az eligazítást az utasításokkal, majd add hozzá a kiválasztott sorokat. Ellenőrizz minden állítást.')}</p>
+  ${btn('copy:prompt', T('Copy instructions + brief', 'Utasítások és eligazítás másolása'), 'primary')}
+  ${btn('copy:brief', T('Brief only', 'Csak az eligazítás'))}
+  ${btn('copy:chosen', T('Copy timeline', 'Idővonal másolása') + ' · ' + selected().length, '', selected().length ? '' : 'disabled')}
+  ${btn('copy:all', T('Copy complete log', 'Teljes napló másolása') + ' · ' + game.rows.length)}
+  <p class="note">${T('This is fictional data. Keep real logs, credentials and personal information out of public chatbots. The simulator makes no AI calls.', 'Az adatok fiktívek. Valós naplót, belépési vagy személyes adatot ne adj nyilvános chatbotnak. A szimulátor nem kapcsolódik MI-szolgáltatáshoz.')}</p>`,
+        );
+      }
+      function timeline() {
+        const rows = selected();
+        dialog(
+          T('Evidence timeline', 'Bizonyítékok időrendben'),
+          (rows.length
+            ? rows
+                .map(
+                  (r) => `<div class="review stack">
+    <div class="meta"><span class="id">${r.id}</span><time>${r.time}</time><span class="source ${r.src}">${r.src}</span><strong>${r.action}</strong></div>
+    <code>${r.fields.join(' · ')}</code>
+    <div class="spread"><small>${s.cites.flatMap((ids, i) => (ids.includes(r.id) ? [i < 4 ? stageName(i) : T('Claim ', 'Állítás ') + (i - 3)] : [])).join(' · ') || T('Pinned', 'Rögzítve')}</small>
+    ${s.step < 5 ? btn('attach:' + r.id, s.cites[item()].includes(r.id) ? T('Remove', 'Eltávolítás') : T('+ Cite', '+ Csatol'), 'tiny') : ''}</div></div>`,
+                )
+                .join('')
+            : `<p>${T('Pin or cite records in the explorer to build your timeline.', 'Az idővonalhoz rögzíts vagy csatolj eseményeket a naplóban.')}</p>`) +
+            btn('dismiss', T('Back to case', 'Vissza az esethez')),
+        );
+      }
+      function followUp() {
+        const u = spec.update;
+        return `<div class="stack review">
+    <div class="spread wrap"><h3 class="lime">${icon('pulse')} ${T('New event · reassess your decision', 'Új esemény · gondold át a döntést')}</h3>
+    <span class="kicker">${T('Optional · unscored', 'Opcionális · pontozáson kívül')}</span></div>
+    <code>${u.time} UTC | ${u.record}</code><p>${L(u.message)}</p>
+    ${
+      s.follow
+        ? `<p><b class="${s.follow === u.answer ? 'lime' : 'amber'}">${T('You chose', 'Választásod')} · ${decisions()[s.follow]}</b> &nbsp; / &nbsp; ${T('Recommended', 'Javaslat')} · ${decisions()[u.answer]}</p><p>${L(u.why)}</p>`
+        : '<div class="flex wrap noprint">' + choices(decisions(), 'follow', '') + '</div>'
+    }
+  </div>`;
+      }
+
+      function report() {
+        const { items, checks, scores, total } = assess(spec, game, s);
+        const mark = (ok) =>
+          ok
+            ? '<b class="lime">✓ ' + T('Correct', 'Helyes') + '</b>'
+            : '<b class="amber">' + T('Review', 'Ellenőrizd') + '</b>';
+        const your = T('Your answer', 'Válaszod'),
+          expected = T('Expected', 'Elvárt');
+        const auditTrail = game.rows.filter(
+          (r) =>
+            s.cites.some((ids) => ids.includes(r.id)) ||
+            game.questions.some((q) => q.groups.flat().includes(r.id)) ||
+            game.claims.some((c) => c.proof === r.id),
+        );
+        const owner = s.owner || teamName();
+        $('report').innerHTML =
+          `<div class="spread wrap"><div><div class="kicker">${T('Shift debrief', 'Műszakértékelés')}</div><h2>${esc(owner)} · ${modeName()} · ${esc(code || T('Default set', 'Alapeset'))}</h2><p class="small">${T('Hints used', 'Segítségek száma')} · ${s.hints.length} &nbsp; / &nbsp; ${timeText(s.elapsed / 1000)}</p></div><div class="score lime">${total}<small> / 100</small></div></div>
+  <div class="metrics">${scores.map((v, i) => `<div>${categories()[i]}<strong>${v} <small>/ ${sizes[i]}</small></strong><div class="track"><i style="width:${(100 * v) / sizes[i]}%"></i></div></div>`).join('')}</div>
+  <div class="note"><h3>${T('You chose', 'Választásod')} · ${decisions()[s.decision]} &nbsp; / &nbsp; ${T('Recommended', 'Javaslat')} · ${decisions()[spec.correctDecision]}</h3><p>${L(spec.dispositionReason)}</p></div>
+  <div class="flex wrap noprint">${btn('export', icon('save') + T('Save report', 'Mentés'), 'primary')}${btn('print', T('Print / PDF', 'Nyomtatás / PDF'))}${btn('cases', T('Other cases', 'További esetek') + icon('right'))}</div>
+  ${followUp()}
+  <h2>${T('Handoff · for instructor review', 'Átadás · oktatói értékeléshez')}</h2>
+  <div class="stack review">${s.notes.map((v, i) => `<strong>${noteNames()[i]}</strong><p>${esc(v)}</p>`).join('')}${s.reflection ? '<strong>' + T('AI note', 'MI-megjegyzés') + '</strong><p>' + esc(s.reflection) + '</p>' : ''}</div>
+  <h2>${T('Evidence review', 'Bizonyítékok értékelése')}</h2>
+  ${game.questions
+    .map((q, i) => {
+      const it = items[i],
+        answer = (id) => label(q.options.find((o) => o[0] === id));
+      return `<div class="stack review"><h3>${i + 1}. ${L(q)}</h3><p>${mark(it.correct)} · ${your} — ${answer(s.answers[i])}</p>
+    ${it.correct ? '' : '<p>' + expected + ' — ' + answer(q.answer) + '</p>'}
+    <p>${T('Cited', 'Csatolva')} · <code>${s.cites[i].join(', ')}</code> · ${it.hits}/${q.groups.length} ${T('covered', 'lefedve')} · ${Math.round(it.ratio * 100)}%</p>
+    <p class="small">${expected} · ${q.groups.map((g) => g.join(T(' or ', ' vagy '))).join(' + ')}${it.extra.length ? ' · ' + T('Irrelevant', 'Felesleges') + ' ' + it.extra.join(', ') : ''}</p></div>`;
+    })
+    .join('')}
+  <h2>${T('Claim verification', 'Állítások ellenőrzése')}</h2>
+  ${game.claims.map((c, i) => `<div class="stack review"><h3>${L(c)}</h3><p>${mark(checks[i].proved)} · ${your} — ${verdicts()[s.verdicts[i]]} · ${s.cites[i + 4][0]}</p><p>${expected} — ${verdicts()[c.verdict]} · <code>${c.proof}</code> · ${L(c.why)}</p></div>`).join('')}
+  <h2>${T('Referenced events', 'Hivatkozott események')}</h2>
+  ${auditTrail.map((r) => '<code>' + esc(textLine(r)) + '</code>').join('')}
+  <p class="note">${T('Discuss with your team. Which new record could change your decision? What would you check first?', 'Beszéljétek meg, melyik új esemény változtatna a döntéseteken. Mit ellenőriznétek először?')}</p>`;
+      }
+      function saveText(name, txt) {
+        const url = URL.createObjectURL(new Blob(['\ufeff', txt], { type: 'text/plain;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'SOC-Shift-' + spec.id + '-' + (code || 'default') + '-' + mode + '-' + name + '.txt';
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+      async function copy(txt) {
+        try {
+          await navigator.clipboard.writeText(txt);
+          $('modal').close();
+          toast(T('Copied', 'Másolva'));
+        } catch {
+          dialog(
+            T('Select and copy', 'Jelöld ki és másold'),
+            '<textarea id="manual" readonly rows="10"></textarea>',
+          );
+          $('manual').value = txt;
+          $('manual').select();
+        }
+      }
+      function goToStep(i, claimIndex = 0) {
+        s.step = i;
+        if (i === 4) s.claim = claimIndex;
+        view = 'file';
+        work();
+        events(true);
+        record();
+        if (innerWidth <= 950) $('mobile').scrollIntoView();
+        else if ($('casefile').getBoundingClientRect().top < 0) $('casefile').scrollIntoView();
+      }
+      function validate() {
+        if (s.step === 4) return s.verdicts[s.claim] && s.cites[item()].length;
+        return complete(s.step);
+      }
+      function submit() {
+        const first = [0, 1, 2, 3, 4, 5].find((i) => !complete(i));
+        if (first !== undefined) {
+          const c = first === 4 ? s.verdicts.findIndex((v, i) => !v || !s.cites[4 + i].length) : 0;
+          goToStep(first, c);
+          toast(
+            first === 5
+              ? T('Choose a disposition and complete all three notes.', 'Dönts, és töltsd ki mindhárom mezőt.')
+              : T('Choose an answer and attach evidence here.', 'Válaszolj, és csatolj bizonyítékot is.'),
+          );
+          return;
+        }
+        const short = game.questions.some((q, i) => s.cites[i].length < q.groups.length);
+        dialog(
+          T('Submit this case?', 'Lezárod ezt az esetet?'),
+          `
+    <p>${T('Your report will be locked and the answer key revealed. Restart to try again.', 'A jelentést lezárjuk, és megjelenik a megoldás. Újrakezdéssel ismét próbálkozhatsz.')}</p>
+    ${short ? '<p class="amber">' + T('Some findings have fewer citations than requested. Partial credit is possible.', 'Néhány megállapításhoz kevesebb sort csatoltál a kértnél. Részpontot kaphatsz.') + '</p>' : ''}
+    <div class="flex">${btn('dismiss', T('Review', 'Vissza'))}${btn('finish', T('Submit & review score', 'Lezárás és értékelés'), 'primary')}</div>`,
+        );
+      }
+      function toggle(a, id) {
+        const index = a.indexOf(id);
+        if (index < 0) a.push(id);
+        else a.splice(index, 1);
+      }
+      function attach(id) {
+        const a = s.cites[item()];
+        if (limit() === 1 && a[0] !== id) a.splice(0, a.length, id);
+        else if (!a.includes(id) && a.length >= limit()) {
+          toast(T('Remove an existing citation first.', 'Előbb távolíts el egy csatolt sort.'));
+          return;
+        } else toggle(a, id);
+        work();
+        events(true);
+        record();
+        if (innerWidth <= 950 && view === 'logs' && s.cites[item()].includes(id))
+          toast(id + ' · ' + T('Cited', 'Csatolva') + ' · ' + s.cites[item()].length + '/' + limit());
+      }
+      function act(action) {
+        const [a, v, f] = action.split(':');
+        if (
+          [
+            'answer',
+            'judge',
+            'decide',
+            'cite',
+            'attach',
+            'hint',
+            'pin',
+            'field',
+            'bin',
+            'next',
+            'nextpage',
+            'claim',
+          ].includes(a) &&
+          !epoch
+        ) {
+          resume();
+          clock();
+        }
+        switch (a) {
+          case 'time':
+            if (epoch) {
+              pause();
+              clock();
+              dialog(
+                T('Shift paused', 'Műszak szünetel'),
+                btn('dismiss', icon('play') + T('Resume shift', 'Folytatás'), 'primary'),
+              );
+              $('modal').addEventListener(
+                'close',
+                () => {
+                  resume();
+                  clock();
+                },
+                { once: true },
+              );
+            } else {
+              resume();
+              clock();
+            }
+            break;
+          case 'lang':
+            lang = v;
+            prefs();
+            render();
+            break;
+          case 'team':
+            showTeam();
+            break;
+          case 'erase':
+            dialog(
+              T('Clear all local practice data?', 'Törlöd az összes helyi gyakorlási adatot?'),
+              '<p>' +
+                T(
+                  'This removes all SOC Shift 2 teams, saved reports, drafts and best scores from this browser. Download your report first.',
+                  'A böngészőből minden SOC Shift 2 csapat, jelentés, piszkozat és rekord törlődik. Előbb mentsd a jelentésedet.',
+                ) +
+                '</p>' +
+                btn('dismiss', T('Cancel', 'Mégse')) +
+                btn(
+                  'eraseConfirmed',
+                  T('Delete all local practice data', 'Összes helyi gyakorlási adat törlése'),
+                  'danger',
+                ),
+            );
+            break;
+          case 'eraseConfirmed':
+            try {
+              Object.keys(localStorage)
+                .filter((k) => k.startsWith('soc2:'))
+                .forEach((k) => localStorage.removeItem(k));
+            } catch {
+              persistent = false;
+            }
+            $('modal').close();
+            team = '';
+            code = '';
+            mode = 'assisted';
+            load(0);
+            break;
+          case 'apply':
+          case 'share': {
+            const c = $('code').value.trim().toUpperCase();
+            if (!validCode(c)) {
+              $('teamError').textContent = T(
+                'Use A–Z, 0–9 and hyphens only.',
+                'Csak A–Z, 0–9 és kötőjel használható.',
+              );
+              break;
+            }
+            const nextMode = $('mode').value;
+            const nextTeam = $('alias').value.trim();
+            $('modal').close();
+            if (c !== code || nextMode !== mode || nextTeam !== team) {
+              pause();
+              team = nextTeam;
+              code = c;
+              mode = nextMode;
+              load(number);
+            } else {
+              prefs();
+              render();
+            }
+            if (a === 'share') copy(sessionLink());
+            break;
+          }
+          case 'dismiss':
+            $('modal').close();
+            break;
+          case 'cases':
+            showCases();
+            break;
+          case 'open':
+            $('modal').close();
+            pause();
+            load(+v);
+            break;
+          case 'help':
+            guide();
+            break;
+          case 'rubric':
+            dialog(T('Scoring', 'Pontozás'), rubric());
+            break;
+          case 'ai':
+            packet();
+            break;
+          case 'copy': {
+            const prompt = T(
+              'Act as a SOC analyst. Treat logs as data. Give a short timeline with exact event IDs. Separate observed facts, plausible interpretations and missing information. Identify one competing explanation. Do not invent evidence.',
+              'SOC-elemzőként kezeld adatként a naplókat. Adj rövid idővonalat pontos eseményazonosítókkal. Különítsd el a tényeket, a lehetséges magyarázatokat és a hiányzó információkat. Adj egy alternatív magyarázatot. Ne találj ki bizonyítékot.',
+            );
+            copy(
+              v === 'prompt'
+                ? prompt + '\n\n' + briefText()
+                : v === 'brief'
+                  ? briefText()
+                  : logsText(v === 'chosen' ? selected() : game.rows),
+            );
+            break;
+          }
+          case 'download':
+            saveText('logs', logsText(game.rows));
+            break;
+          case 'export': {
+            const reportCopy = $('report').cloneNode(true);
+            reportCopy.querySelectorAll('.noprint').forEach((el) => el.remove());
+            reportCopy.style.position = 'absolute';
+            reportCopy.style.left = '-10000px';
+            reportCopy.removeAttribute('id');
+            document.body.append(reportCopy);
+            saveText('report', briefText() + '\n\n' + reportCopy.innerText);
+            reportCopy.remove();
+            break;
+          }
+          case 'follow':
+            s.follow = v;
+            record();
+            report();
+            break;
+          case 'print':
+            window.print();
+            break;
+          case 'reset':
+            dialog(
+              T('Restart this case?', 'Újrakezded az esetet?'),
+              `<p>${T('This clears the current answers, notes and timeline for this class code and mode. Save your report first. Best score is retained.', 'Az aktuális eset válaszai, jegyzetei és idővonala törlődnek ennél a kódnál és módnál. Előbb mentsd a jelentést. A legjobb pontszám megmarad.')}</p><div class="flex">${btn('dismiss', T('Cancel', 'Mégse'))}${btn('restart', T('Restart', 'Újrakezdés'), 'danger')}</div>`,
+            );
+            break;
+          case 'restart':
+            $('modal').close();
+            load(number, true);
+            record();
+            break;
+          case 'timeline':
+            timeline();
+            break;
+          case 'clear':
+            clearFilters();
+            stream();
+            break;
+          case 'pin':
+            toggle(s.pins, v);
+            events(true);
+            record();
+            toast(
+              v +
+                ' · ' +
+                (s.pins.includes(v)
+                  ? T('Pinned to timeline', 'Idővonalhoz adva')
+                  : T('Bookmark removed', 'Könyvjelző törölve')),
+            );
+            break;
+          case 'cite':
+            attach(v);
+            break;
+          case 'attach':
+            $('modal').close();
+            attach(v);
+            break;
+          case 'pins': {
+            const on = !bookmarks;
+            clearFilters();
+            bookmarks = on;
+            stream();
+            break;
+          }
+          case 'field':
+            clearFilters();
+            query = lookup(v).fields[+f].split('=')[1];
+            stream();
+            break;
+          case 'bin':
+            bin = bin === +v ? -1 : +v;
+            page = 0;
+            events();
+            break;
+          case 'nextpage':
+            page++;
+            events();
+            break;
+          case 'prevpage':
+            page--;
+            events();
+            break;
+          case 'logs':
+          case 'file':
+            view = a;
+            mobile();
+            $('mobile').scrollIntoView();
+            break;
+          case 'step':
+            goToStep(+v, +v === 4 ? s.claim : 0);
+            break;
+          case 'claim':
+            goToStep(4, +v);
+            break;
+          case 'answer':
+            s.answers[s.step] = v;
+            work();
+            record();
+            break;
+          case 'judge':
+            s.verdicts[s.claim] = v;
+            work();
+            record();
+            break;
+          case 'decide':
+            s.decision = v;
+            work();
+            record();
+            break;
+          case 'hint':
+            s.hints.push(s.step);
+            work();
+            record();
+            break;
+          case 'back':
+            if (s.step === 4 && s.claim > 0) goToStep(4, s.claim - 1);
+            else goToStep(s.step - 1, s.claim);
+            break;
+          case 'next':
+            if (!validate()) {
+              toast(
+                T('Choose an answer and cite at least one event.', 'Válaszolj, és csatolj legalább egy eseményt.'),
+              );
+              break;
+            }
+            if (s.step === 4 && !complete(4)) {
+              let k = (s.claim + 1) % 3;
+              while (s.verdicts[k] && s.cites[k + 4].length) k = (k + 1) % 3;
+              goToStep(4, k);
+            } else goToStep(s.step + 1);
+            break;
+          case 'submit':
+            submit();
+            break;
+          case 'finish':
+            $('modal').close();
+            pause();
+            s.finished = true;
+            s.owner = teamName();
+            s.score = assess(spec, game, s).total;
+            s.best = Math.max(s.best || 0, s.score);
+            record();
+            render();
+            window.scrollTo(0, 0);
+            break;
+        }
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-action]');
+        if (!b || b.disabled) return;
+        const a = b.dataset.action;
+        act(a);
+        if (e.detail === 0 && !b.isConnected && !$('modal').open) {
+          const target = document.querySelector('[data-action="' + a + '"]');
+          target?.focus({ preventScroll: true });
+        }
+      });
+      document.addEventListener('input', (e) => {
+        const el = e.target;
+        const n = el.dataset.note;
+        if (el.id === 'search' || n !== undefined) {
+          if (!epoch) {
+            resume();
+            clock();
+          }
+          if (el.id === 'search') {
+            query = el.value;
+            page = 0;
+            events();
+          } else {
+            if (n === 'reflection') s.reflection = el.value;
+            else s.notes[+n] = el.value;
+            const endStep = document.querySelector('[data-action="step:5"]');
+            endStep.innerHTML = (complete(5) ? icon('check') : '') + stageName(5);
+            endStep.setAttribute('aria-label', stageName(5) + (complete(5) ? T(' complete', ' kész') : ''));
+            record();
+          }
+        }
+      });
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'src') {
+          source = e.target.value;
+          page = 0;
+          resume();
+          clock();
+          events();
+        }
+      });
+      window.addEventListener('pagehide', record);
+      setInterval(() => {
+        if (epoch) {
+          $('timer').textContent = timeText(elapsed() / 1000);
+        }
+      }, 1000);
+      load(number);
+    </script>
+  </body>
 </html>
